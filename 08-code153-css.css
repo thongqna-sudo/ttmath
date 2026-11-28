@@ -1,0 +1,27 @@
+
+/* [CODE153] NHẬP TỪ NGÂN HÀNG ĐỀ + chọn CHỦ ĐỀ BÀI HỌC từ ngân hàng */
+.ib-scroll { -webkit-overflow-scrolling: touch; overscroll-behavior: auto; }
+#ib-modal .ib-chap-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; padding: 7px 10px; border-radius: 12px; background: linear-gradient(90deg, #ede9fe, #fae8ff); border: 1px solid #ddd6fe; }
+#ib-modal .ib-chap-name { flex: 1; min-width: 0; text-align: left; font-weight: 900; font-size: 13px; color: #4c1d95; text-transform: uppercase; letter-spacing: .01em; background: none; border: 0; padding: 0; cursor: pointer; }
+#ib-modal .ib-arrow { display: inline-block; width: 14px; }
+#ib-modal .ib-ls { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700; color: #1e293b; text-align: justify; }
+#ib-modal .ib-ls:hover { background: #f5f3ff; }
+#ib-modal .ib-ls.ib-indent { margin-left: 18px; }
+#ib-modal .ib-ls.ib-off { opacity: .55; cursor: not-allowed; }
+#ib-modal .ib-cb { width: 18px; height: 18px; accent-color: #7c3aed; flex-shrink: 0; cursor: pointer; }
+.ib-ln { flex: 1; min-width: 0; }
+.ib-badge { flex-shrink: 0; font-size: 11px; font-weight: 900; color: #5b21b6; background: #ede9fe; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.ib-badge.ib-zero { color: #64748b; background: #f1f5f9; }
+#ib-modal .ib-hint { margin: 8px 0 0; font-size: 14px !important; line-height: 1.45; font-weight: 600; color: #475569; text-align: justify; text-justify: inter-word; -webkit-hyphens: auto; hyphens: auto; }
+.ib-empty { padding: 28px 12px; text-align: center; font-size: 13px; font-weight: 700; color: #64748b; line-height: 1.6; }
+#ib-pick-list .ib-chap, #ib-pick-list .ib-lesson { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; cursor: pointer; font-family: inherit; }
+#ib-pick-list .ib-chap { margin: 8px 0 4px; padding: 8px 10px; border-radius: 12px; background: linear-gradient(90deg, #ede9fe, #fae8ff); font-weight: 900; font-size: 13px; color: #4c1d95; text-transform: uppercase; }
+#ib-pick-list .ib-lesson { padding: 9px 10px 9px 22px; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #f1f5f9; }
+#ib-pick-list .ib-lesson:hover, #ib-pick-list .ib-lesson:active { background: #f5f3ff; }
+#ib-pick-list .ib-tag { margin-left: auto; font-size: 10px; font-weight: 900; color: #6d28d9; text-transform: none; white-space: nowrap; }
+#ed-subtitle-pick { white-space: nowrap; }
+#ed-subtitle-pick.ib-has { animation: ibPulse 1.6s ease-in-out 2; }
+@keyframes ibPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, .0); } 50% { box-shadow: 0 0 0 4px rgba(124, 58, 237, .35); } }
+@media (max-width: 767px) {
+    #ib-modal .ib-ls.ib-indent { margin-left: 8px; }
+}

@@ -1,0 +1,12 @@
+
+/* [CODE79] Tăng cỡ chữ khung "Tạo & Chỉnh sửa đề thi (3 phần)" thêm khoảng 2px */
+#editor-modal h2 { font-size: 26px !important; }
+#editor-modal .text-\[10px\] { font-size: 12px !important; }
+#editor-modal .text-\[11px\] { font-size: 13px !important; }
+#editor-modal .text-xs { font-size: 14px !important; line-height: 1.4 !important; }
+#editor-modal .text-sm { font-size: 16px !important; line-height: 1.45 !important; }
+#editor-modal .text-base { font-size: 18px !important; }
+#editor-modal .text-lg { font-size: 20px !important; }
+#editor-modal .text-xl { font-size: 22px !important; }
+#editor-modal textarea, #editor-modal input[type="text"], #editor-modal input[type="number"], #editor-modal select { font-size: 16px; }
+#editor-modal button { font-size: max(1em, 14px); }

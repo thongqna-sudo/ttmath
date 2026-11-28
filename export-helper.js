@@ -1,0 +1,5 @@
+window.__restoreInlineModules = async function(doc) {
+ if (!window.__inlineModuleSources) await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='js/export-sources.js';el.onload=()=>{el.remove();resolve()};el.onerror=()=>{el.remove();reject(new Error('export-sources.js'))};document.head.appendChild(el)});
+ for(const el of doc.querySelectorAll('[data-local-module]')) {const path=el.getAttribute('data-local-module');const source=window.__inlineModuleSources[path];if(typeof source!=='string')throw new Error(path);const replacement=doc.createElement(el.tagName==='LINK'?'style':'script');for(const a of el.attributes)if(!['src','href','rel','data-local-module'].includes(a.name))replacement.setAttribute(a.name,a.value);replacement.textContent=source;el.replaceWith(replacement);}
+ doc.querySelectorAll('[data-export-helper]').forEach(el=>el.remove());
+};

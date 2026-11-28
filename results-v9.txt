@@ -1,0 +1,8 @@
+PASS JS syntax
+PASS submit failure/retry/success
+PASS quota preserves detail
+PASS public fail closed
+PASS fullscreen then hidden dedup, warning, second submit, repeated hidden
+PASS actual scoring MC TF SA and blank
+PASS class persistence failure/success
+PASS mocked class open fresh topic, deadline, revoked account, wrong role

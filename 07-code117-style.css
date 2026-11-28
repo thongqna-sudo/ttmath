@@ -1,0 +1,115 @@
+
+/* [CODE117] Ảnh đại diện trong vòng tròn trang chủ */
+.c83-ava{position:relative;overflow:hidden}
+.c83-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+/* [CODE117] Đáp án: khi bố cục 1 dòng / 2x2 đã đo vừa thì mỗi đáp án nằm gọn trên 1 dòng */
+@media screen{
+body:not(.printing-a4) :is(#questions-container, .qc-live) .q-option-btn .q-option-text{white-space:normal !important;overflow-wrap:anywhere !important;word-break:normal !important;min-width:0 !important;max-width:100% !important}
+body:not(.printing-a4) :is(#questions-container, .qc-live) .q-option-btn{box-sizing:border-box !important;min-width:0 !important;max-width:100% !important;overflow:visible !important}
+body:not(.printing-a4) :is(#questions-container, .qc-live) :is(.q-options-one-row,.q-options-two-rows,.q-options-four-rows) > *{min-width:0 !important}
+body:not(.printing-a4) :is(#questions-container, .qc-live) [data-fit="1"] .q-option-btn{align-items:center !important}
+}
+@media screen and (max-width:700px){
+#student-class-modal .sc-cnt,#student-class-modal .sc-meta{display:none !important}
+}
+/* [CODE120] Màn hình làm bài: bỏ nút BẮT ĐẦU cạnh đồng hồ (đã có nút bắt đầu ngay trên màn hình) */
+#btn-header-start{display:none !important}
+
+/* ============ [CODE126] Điện thoại: HOME biểu tượng, GV/HS, ĐĂNG XUẤT biểu tượng; nút NGÂN HÀNG ĐỀ / TỰ LUYỆN ============ */
+#btn-logout-ico{display:none}
+#left-sidebar .sb-ico{display:none}
+#user-role-label .rl-short{display:none}
+#left-sidebar #btn-bank{background-image:linear-gradient(90deg,#f59e0b,#ea580c)}
+#left-sidebar #btn-bank .bk-mob{display:none}
+/* [CODE128] điện thoại: giáo viên = NGÂN HÀNG ĐỀ (bỏ biểu tượng cho gọn), học sinh = TỰ LUYỆN */
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-bank .bk-ico{display:none}
+/* [CODE127] Học sinh (cả máy tính): nút gọi là TỰ LUYỆN; giáo viên trên máy tính: NGÂN HÀNG ĐỀ - cùng mở 1 khung nội dung nên dữ liệu đồng bộ */
+body.is-student #left-sidebar #btn-bank .bk-desk{display:none}
+body.is-student #left-sidebar #btn-bank .bk-mob{display:inline}
+body.is-student #bank-modal .bk-title .t-desk{display:none}
+body.is-student #bank-modal .bk-title .t-mob{display:inline}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-go-home .sb-txt{display:none}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-go-home .sb-ico{display:block;margin:0 auto}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-go-home{flex:0 0 46px;width:46px;padding:7px 0;border-radius:12px}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-logout{display:none !important}
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-box{flex-wrap:nowrap;justify-content:flex-start;gap:6px;min-height:36px}
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-role-label{flex:0 0 auto}
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-role-label .rl-full{display:none}
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-role-label .rl-short{display:inline-block;background:#4f46e5;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:900;letter-spacing:.04em}
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-class{flex:0 0 auto;white-space:nowrap}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-logout-ico{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;margin-left:auto;border:0;border-radius:50%;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;box-shadow:0 2px 6px rgba(185,28,28,.35)}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-logout-ico:active{transform:scale(.92)}
+/* Cửa sổ NGÂN HÀNG ĐỀ / TỰ LUYỆN */
+#bank-modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.6);padding:12px}
+#bank-modal.open{display:flex}
+#bank-modal .bk-panel{width:100%;max-width:1100px;height:100%;max-height:92vh;background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#bank-modal .bk-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;flex:0 0 auto}
+#bank-modal .bk-title{flex:1;min-width:0;font-weight:900;font-size:20px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bank-modal .bk-title .t-mob{display:none}
+#bank-modal .bk-ib{width:38px;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.22);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#bank-modal .bk-ib:hover{background:rgba(255,255,255,.34)}
+#bank-modal .bk-body{flex:1 1 auto;min-height:0;overflow:auto;padding:16px;font-family:Roboto,Arial,sans-serif}
+#bank-modal .bk-empty{height:100%;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#64748b;gap:8px}
+#bank-modal .bk-empty b{color:#c2410c;font-size:18px}
+body.layout-portrait #bank-modal{padding:0}
+body.layout-portrait #bank-modal .bk-panel{max-width:none;max-height:none;border-radius:0}
+/* [CODE149] Khung ÔN LUYỆN dùng cùng giao diện TỰ LUYỆN */
+#bank-modal button,#bank-modal .bk-b,#bank-modal .bk-card,#practice-setup-modal button{touch-action:manipulation;-webkit-tap-highlight-color:rgba(234,88,12,.15)}
+#practice-setup-modal{position:fixed;inset:0;z-index:99995;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.6);padding:12px;font-family:Roboto,Arial,sans-serif}
+#practice-setup-modal .bk-panel{width:100%;max-width:1100px;height:100%;max-height:92vh;background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#practice-setup-modal .bk-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;flex:0 0 auto}
+#practice-setup-modal .bk-title{flex:1;min-width:0;font-weight:900;font-size:20px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#practice-setup-modal .bk-ib{width:38px;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.22);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#practice-setup-modal .bk-body{flex:1 1 auto;min-height:0;overflow:auto;padding:16px}
+#practice-setup-modal .pr-wrap{max-width:680px;margin:0 auto}
+#practice-setup-modal .pr-crumb{font-size:14px;margin-bottom:10px;color:#64748b;font-weight:700}
+#practice-setup-modal .pr-crumb b{color:#0f172a}
+#practice-setup-modal .pr-info{padding:10px 14px;border-radius:14px;background:#fff7ed;border:2px solid #fdba74;color:#7c2d12;font-size:14px;font-weight:700;line-height:1.6;margin-bottom:10px}
+#practice-setup-modal .pr-auto{width:100%;padding:13px;border:0;border-radius:14px;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(90deg,#f59e0b,#ea580c);cursor:pointer;box-shadow:0 4px 12px rgba(234,88,12,.3)}
+#practice-setup-modal .pr-auto:active{transform:scale(.98)}
+#practice-setup-modal .pr-row{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:8px 0;border:2px solid;border-radius:14px;background:#fff}
+#practice-setup-modal .pr-foot{flex:0 0 auto;display:flex;gap:8px;padding:10px 14px;border-top:1px solid #e2e8f0;background:#fff}
+#practice-setup-modal .pr-foot>div{display:flex;gap:8px;width:100%;max-width:680px;margin:0 auto}
+body.layout-portrait #practice-setup-modal{padding:0}
+body.layout-portrait #practice-setup-modal .bk-panel{max-width:none;max-height:none;border-radius:0}
+/* [CODE155] Chọn chương + mức độ bằng ô tick trước khi chọn số câu / tự động */
+#practice-setup-modal .pr-step{font-weight:900;color:#7c2d12;font-size:15px;margin:16px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#practice-setup-modal .pr-step .pr-n{flex:0 0 24px;height:24px;border-radius:50%;background:#ea580c;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+#practice-setup-modal .pr-step .pr-all{margin-left:auto;border:2px solid #fdba74;background:#fff7ed;color:#9a3412;border-radius:999px;padding:3px 12px;font-weight:900;font-size:12px;cursor:pointer}
+#practice-setup-modal .pr-chs{border:2px solid #fdba74;border-radius:14px;background:#fffbf5;overflow:hidden}
+#practice-setup-modal .pr-ch{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #fde4c4;cursor:pointer;user-select:none;-webkit-user-select:none}
+#practice-setup-modal .pr-ch:last-child{border-bottom:0}
+#practice-setup-modal .pr-ch.on{background:#ffedd5}
+#practice-setup-modal .pr-ch.off{opacity:.5;cursor:not-allowed}
+#practice-setup-modal .pr-ch input,#practice-setup-modal .pr-lvchk{width:22px;height:22px;flex:0 0 22px;accent-color:#ea580c;cursor:pointer}
+#practice-setup-modal .pr-ch .nm{flex:1;min-width:0;font-weight:800;color:#0f172a;font-size:15px;line-height:1.35}
+#practice-setup-modal .pr-ch .ct{flex:0 0 auto;font-size:12px;font-weight:800;color:#64748b;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:2px 9px}
+#practice-setup-modal .pr-row label.pr-lvl{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+#practice-setup-modal button[disabled]{opacity:.35;cursor:not-allowed}
+/* [CODE156] chỉ hiện tên Chương / Bài cho gọn */
+#practice-setup-modal .pr-crumb{font-size:17px;line-height:1.3;margin:0 0 2px;color:#0f172a;font-weight:900}
+#practice-setup-modal .pr-step:first-of-type{margin-top:10px}
+/* [CODE156] Điện thoại: TỰ LUYỆN / ÔN LUYỆN có khung, màu nổi như LỚP HỌC */
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-bank{border:3px solid #fff;box-shadow:0 0 0 3px #ea580c,0 6px 14px rgba(234,88,12,.45);background-image:linear-gradient(90deg,#f59e0b,#ea580c);font-weight:900;letter-spacing:.04em}
+body.layout-portrait #bank-modal .bk-title,body.layout-portrait #practice-setup-modal .bk-title{flex:0 1 auto;border:2.5px solid #fff;border-radius:14px;background:rgba(255,255,255,.2);padding:4px 14px;box-shadow:0 2px 8px rgba(124,45,18,.3)}
+body.layout-portrait #bank-modal .bk-go,body.layout-portrait #bank-modal .bk-rootgo{border:2.5px solid #fff;box-shadow:0 0 0 2.5px #ea580c,0 4px 10px rgba(234,88,12,.4);font-weight:900;letter-spacing:.03em}
+body.layout-portrait #bank-modal .bk-go{background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff}
+body.layout-portrait #bank-modal .bk-rootgo{background:#fff;color:#c2410c;border-color:#fdba74;box-shadow:0 0 0 2.5px #fb923c}
+body.layout-portrait #bank-modal .bk-ch{border:2.5px solid #ea580c;background:#ffedd5;box-shadow:0 3px 8px rgba(234,88,12,.25)}
+body.layout-portrait #practice-setup-modal .pr-step .pr-n{box-shadow:0 0 0 2px #fdba74}
+#practice-setup-modal .pr-dist{padding:8px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:13px;font-weight:700;line-height:1.6;margin-top:8px}
+#practice-setup-modal .pr-hint{padding:9px 12px;border-radius:12px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:13px;font-weight:700}
+.bk-root{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:7px 14px;border-radius:16px;background:linear-gradient(90deg,#7c2d12,#c2410c);border:3px solid #fdba74;box-shadow:0 6px 16px rgba(124,45,18,.35);color:#fff}
+.bk-root .bk-rootn{flex:1 1 140px;min-width:0;font-weight:900;font-size:20px;line-height:1.2;letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.bk-root .bk-rootb{display:flex;gap:6px;flex-wrap:wrap}
+.bk-root .bk-rootgo{background:#fff;color:#c2410c;font-size:14px;padding:6px 14px;margin-left:auto;white-space:nowrap}
+.bk-sync{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700}
+.bk-sync.ok{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}.bk-sync.bad{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.bk-sync span{flex:1 1 180px;min-width:0}.bk-sync .bk-b{padding:5px 10px;font-size:13px}
+#bank-modal .bk-ln{text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
+/* [CODE152] chữ trong chương căn đều 2 bên; học sinh: nút ÔN LUYỆN nằm cùng hàng với bài học (như ở chương) */
+#bank-modal .bk-ch .bk-chn{text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
+body.is-student #bank-modal .bk-ls{flex-wrap:nowrap}
+body.is-student #bank-modal .bk-ls .bk-ln{flex:1 1 auto;min-width:0}
+body.is-student #bank-modal .bk-ls .bk-go{flex:0 0 auto !important;width:auto !important;margin-left:auto;white-space:nowrap;font-size:13px;padding:7px 11px}

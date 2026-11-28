@@ -1,0 +1,21 @@
+
+/* Banner theo dung ti le anh mau 2048 x 512 (4:1), ap dung ca desktop va mobile */
+body:not(.printing-a4) #top-banner-box {
+    width: 100% !important;
+    max-width: 1560px !important;
+    aspect-ratio: 4 / 1 !important;
+    height: auto !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    overflow: hidden !important;
+}
+body:not(.printing-a4) #top-banner-box img,
+body.layout-portrait:not(.printing-a4) #top-banner-box img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    aspect-ratio: 4 / 1 !important;
+    object-fit: fill !important;
+    object-position: center center !important;
+}

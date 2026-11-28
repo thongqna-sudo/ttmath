@@ -1,0 +1,1 @@
+window.__code98LoadLib=function(g,urls){return new Promise(function(res,rej){var i=0;(function next(){if(window[g])return res();if(i>=urls.length)return rej(new Error('lib'));var sc=document.createElement('script');sc.src=urls[i++];sc.onload=function(){window[g]?res():next();};sc.onerror=next;document.head.appendChild(sc);})();});};

@@ -1,0 +1,5 @@
+
+/* [CODE160] Thanh nút nhập câu hỏi: các nút chia đều chiều ngang (màn hình Ngân hàng đề chỉ còn 2 nút -> mỗi nút một nửa) */
+.ed-tools { justify-content: stretch; }
+.ed-tools > button { flex: 1 1 170px; justify-content: center; text-align: center; white-space: nowrap; }
+.ed-tools > #ed-f-time { flex: 0 0 auto; }

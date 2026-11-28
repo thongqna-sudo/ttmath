@@ -1,0 +1,22 @@
+
+/* [CODE158] NGÂN HÀNG ĐỀ (máy tính): nút di chuyển môn học ◀ ▶; điện thoại (cảm ứng) tự ẩn */
+.bk-mvw{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.bk-mv{width:42px;height:32px;font-size:15px;line-height:1;color:#9a3412;border:1.5px solid #fdba74;background:#fff7ed;border-radius:10px;font-weight:900;cursor:pointer}
+.bk-mv:hover:not(:disabled){background:#fed7aa}
+.bk-mv:disabled{opacity:.3;cursor:not-allowed}
+@media (hover:none) and (pointer:coarse){.bk-mvw{display:none !important}}
+.bk-card.bk-flash{animation:bkFlash 1.3s ease 1}
+@keyframes bkFlash{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,0)}35%{box-shadow:0 0 0 5px rgba(234,88,12,.55)}}
+/* [CODE158] ĐIỆN THOẠI: TỰ LUYỆN / ÔN LUYỆN / THƯ VIỆN / LỚP HỌC đồng bộ: tiêu đề đóng khung nổi bên trái, nút Trang chủ + Đóng ở phía bên phải */
+body.layout-portrait #bank-modal .bk-head,body.layout-portrait #practice-setup-modal .bk-head{justify-content:space-between;gap:8px;padding:8px 10px}
+body.layout-portrait #bank-modal .bk-title,body.layout-portrait #practice-setup-modal .bk-title{flex:0 1 auto !important;margin-right:auto;display:block;max-width:calc(100% - 112px);padding:3px 14px;background:#fff;color:#c2410c;border:3px solid #fed7aa;border-radius:14px;box-shadow:0 3px 10px rgba(124,45,18,.35);font-size:16px;letter-spacing:.03em;text-shadow:none}
+body.layout-portrait #bank-modal .bk-ib,body.layout-portrait #practice-setup-modal .bk-ib{flex:0 0 auto;width:46px;height:38px;border-radius:10px;background:rgba(255,255,255,.25)}
+body.is-student.layout-portrait #lib-title{background:#fff !important;color:#6d28d9 !important;border:3px solid #ddd6fe !important;text-shadow:none !important;font-size:16px !important;padding:3px 14px !important;border-radius:14px !important;box-shadow:0 3px 10px rgba(76,29,149,.35) !important;letter-spacing:.03em}
+body.is-student.layout-portrait #lib-header{justify-content:space-between}
+body.layout-portrait #student-class-modal #sc-title{flex:0 1 auto !important;margin-right:auto !important;display:block;max-width:calc(100% - 112px);padding:3px 14px !important;background:#fff;color:#047857;border:3px solid #a7f3d0;border-radius:14px;box-shadow:0 3px 10px rgba(4,120,87,.35);font-size:16px !important;letter-spacing:.03em}
+body.layout-portrait #student-class-modal .sc-head{justify-content:space-between}
+/* [CODE159] ĐIỆN THOẠI - trang chủ: THƯ VIỆN / LỚP HỌC viền giống TỰ LUYỆN (viền trắng + vòng màu theo nút) */
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-open-library,body.layout-portrait:not(.printing-a4) #left-sidebar #btn-student-class,body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{border:3px solid #fff;font-weight:900;letter-spacing:.04em}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-open-library{box-shadow:0 0 0 3px #7c3aed,0 6px 14px rgba(109,40,217,.45)}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-student-class{box-shadow:0 0 0 3px #0d9488,0 6px 14px rgba(13,148,136,.45)}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shadow:0 0 0 3px #0891b2,0 6px 14px rgba(8,145,178,.45)}

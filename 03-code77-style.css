@@ -1,0 +1,26 @@
+
+/* [CODE77] Thư viện giáo viên: ẩn nút ▲▼ / Lên-Xuống trên điện thoại & máy tính bảng (chỉ dùng trên máy tính) */
+body.layout-portrait .lib-move-btn { display: none !important; }
+@media (hover: none) and (pointer: coarse) { .lib-move-btn { display: none !important; } }
+@media (max-width: 820px) { .lib-move-btn { display: none !important; } }
+/* [CODE77] Nút đổi bàn phím số <-> chữ ở ô trả lời ngắn */
+.sa-kb-btn { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border-radius: 12px; font-weight: 900; font-size: 13px; line-height: 1.1;
+    background: #e0f2fe; color: #075985; border: 2px solid #7dd3fc; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.sa-kb-btn:active { transform: scale(.95); }
+.sa-kb-btn.is-text { background: #fef3c7; color: #92400e; border-color: #fbbf24; }
+/* [CODE77] Màn hình kết quả: cho phép cuộn bằng ngón tay */
+#questions-container { -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior-y: contain; }
+body.layout-portrait:not(.printing-a4) #questions-container > .result-screen { overflow: visible !important; max-width: 100%; }
+body.layout-portrait:not(.printing-a4) #app-wrapper { will-change: auto; }
+/* [CODE78] Bàn phím điện thoại: ẩn phần đầu khung đăng nhập khi đang gõ để luôn thấy ô nhập */
+body.kb-form #login-hero { display: none !important; }
+body.kb-form #login-modal .p-6 { padding: 12px 16px !important; }
+/* [CODE78] iOS tự PHÓNG TO trang khi ô nhập có chữ < 16px -> trang bị lệch/mất; ép 16px cho ô nhập trong các cửa sổ chính */
+@media (hover: none) and (pointer: coarse) {
+    :is(#login-modal, #cm-form-modal, #assign-modal, #folder-modal, #student-class-modal, #library-modal, #class-modal, #publink-modal) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]), textarea, select) { font-size: 16px !important; }
+}
+/* [CODE78] Tối ưu điện thoại: backdrop-filter rất nặng và là nguyên nhân gây chớp/mất hình trên iOS Safari */
+@media (max-width: 900px), (pointer: coarse) {
+    .backdrop-blur, .backdrop-blur-sm, .backdrop-blur-md, .backdrop-blur-lg { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+#publink-modal input[readonly] { text-overflow: ellipsis; }

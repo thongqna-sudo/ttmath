@@ -1,0 +1,13 @@
+
+/* [CODE157] Khung "NHẬP CÂU HỎI TỪ NGÂN HÀNG ĐỀ": tăng cỡ chữ thêm một chút */
+#ib-modal h2{font-size:23px !important}
+#ib-modal .text-xs{font-size:14px !important;line-height:1.5 !important}
+#ib-modal .text-sm{font-size:16px !important}
+#ib-modal .text-\[11px\]{font-size:13px !important}
+#ib-modal .text-\[10px\]{font-size:12px !important}
+#ib-modal .ib-chap-name{font-size:15px !important}
+#ib-modal .ib-ls{font-size:15px !important}
+#ib-modal .ib-badge{font-size:13px !important}
+#ib-modal .ib-empty{font-size:15px !important}
+#ib-modal input[type=number]{font-size:17px !important}
+#ib-modal .ib-cb,#ib-modal input[type=checkbox],#ib-modal input[type=radio]{width:19px;height:19px}

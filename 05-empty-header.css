@@ -1,0 +1,3 @@
+
+/* [CODE82] Ẩn thanh tiêu đề "CHƯA CHỌN ĐỀ THI" ở trang chủ khi chưa có đề và chưa có nút/đồng hồ nào hiện */
+#right-header-box:has(#quiz-subtitle:empty):not(:has(button:not(.hidden))):not(:has(#timer-badge:not(.hidden))){display:none}

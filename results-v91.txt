@@ -1,0 +1,14 @@
+V9.1 regression results
+PASS submit failure/retry/success (inherited regression)
+PASS quota preserves existing result detail (inherited regression)
+PASS public content fail-closed (inherited regression)
+PASS fullscreen/tab dedup and two-strike monitoring (inherited regression)
+PASS actual scoring MC/TF/SA and blank answers (inherited E2E logic test)
+PASS class persistence failure/success (inherited E2E logic test)
+PASS mocked class open: fresh topic, deadline, revoked account, wrong role (inherited E2E logic test)
+PASS full result detail retained in exit beacon payload
+PASS large exit-beacon payload is deferred to normal full sync queue
+PASS server-saved status follows successful PATCH metadata
+PASS no manual teacher-receipt workflow in status panel
+PASS duplicate attempt record triggers another sync schedule
+NOTE Browser automation and live Firebase integration were not executed; do not interpret these logic/static tests as live-system certification.

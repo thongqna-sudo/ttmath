@@ -1,0 +1,1 @@
+(function(){try{var h=location.hostname||'',loc=location.protocol==='file:'||/^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])$/i.test(h);document.documentElement.classList.toggle('is-hosted',!loc);}catch(e){}})();
