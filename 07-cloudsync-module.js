@@ -154,6 +154,8 @@
         catch (err) { return Promise.reject(err); }
         var opt = { method: method, cache: 'no-store' };
         if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers = { 'Content-Type': 'application/json' }; }
+        var controller = new AbortController(); opt.signal = controller.signal;
+        var timeout = setTimeout(function () { controller.abort(); }, 20000);
         return fetch(url, opt).then(function (r) {
             if (r.ok) return r.status === 204 ? null : r.json();   /* [CODE157] print=silent -> 204 không có nội dung */
             return r.text().then(function (t) {
@@ -162,7 +164,7 @@
                 else if (r.status === 404) msg = 'Không tìm thấy Database (kiểm tra lại URL).';
                 throw new Error(msg + (t ? ' ' + t.slice(0, 80) : ''));
             });
-        }, function () { throw new Error('Không kết nối được mạng/máy chủ.'); });
+        }, function () { throw new Error('Không kết nối được mạng/máy chủ.'); }).finally(function () { clearTimeout(timeout); });
     }
 
     /* ---------------- dữ liệu cục bộ & gắn nhãn tên đề vào kết quả ---------------- */
@@ -340,7 +342,7 @@
         if (!entries.length) return Promise.resolve(0);
         var byBase = { s: [], t: [] };
         entries.forEach(function (e) { if (byBase[e.b]) byBase[e.b].push(e); });
-        var chain = Promise.resolve(), n = 0;
+        var chain = Promise.resolve(), n = 0, initialScope = outboxScope(), initialTeacher = S.cfg?.t;
         /* [CODE60] Ưu tiên đẩy nhánh 's' (kết quả & đề giao học sinh) trước, và giảm kích thước mỗi gói xuống 800KB để không bị nghẽn */
         ['s', 't'].forEach(function (b) {
             var list = byBase[b]; if (!list.length) return;
@@ -350,15 +352,16 @@
             if (cur.length) batches.push(cur);
             batches.forEach(function (batch, bi) {
                 chain = chain.then(function () {
+                    if (initialScope !== outboxScope() || initialTeacher !== S.cfg?.t) throw new Error('Connection changed');
                     var body = {};
                     batch.forEach(function (e) { Object.keys(e.up).forEach(function (p) { body[p] = e.up[p]; }); });
-                    if (bi === batches.length - 1) {
+                    {
                         batch.forEach(function (e) {
                             if (e.rev === 'results') body['rev/results/' + enc(e.tid)] = SV; else body['rev/' + e.rev] = SV;
                             if (e.tomb) body['rev/del'] = SV;
                         });
                     }
-                    return req('PATCH', b, '', body).then(function () { batch.forEach(function (e) { e.commit(); n++; }); });
+                    return req('PATCH', b, '', body).then(function () { batch.forEach(function (e) { e.commit(); n++; }); saveMeta(); });
                 });
             });
         });
@@ -377,10 +380,31 @@
         }
         return sendEntries(entries);
     }
+    function outboxScope() { var c = effStu(); return c ? c.u + '|' + c.p : null; }
+    function outboxTx(mode, fn) {
+        return new Promise(function(resolve, reject) {
+            if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+            var q = indexedDB.open('ttmath-outbox-v92', 1);
+            q.onupgradeneeded = function() { q.result.createObjectStore('pending', {keyPath:'key'}); };
+            q.onerror = function() { reject(q.error); }; q.onblocked = function() { reject(new Error('IndexedDB blocked')); };
+            q.onsuccess = function() { var db=q.result; try { var tx=db.transaction('pending',mode), value; tx.oncomplete=function(){db.close();resolve(value);}; tx.onabort=tx.onerror=function(){db.close();reject(tx.error);}; fn(tx.objectStore('pending'),function(v){value=v;}); } catch(e){db.close();reject(e);} };
+        });
+    }
+    function backupPending() {
+        var scope=outboxScope(); if(!scope) return Promise.resolve();
+        var pending=[]; localMap('results').forEach(function(r,k){ if(S.meta.results?.[k]?.h!==hash(JSON.stringify(r))) pending.push({key:JSON.stringify([scope,k]),scope:scope,k:k,r:r}); });
+        return outboxTx('readwrite',function(store){pending.forEach(function(r){store.put(r);});}).catch(function(){});
+    }
+    function readPending(scope) { return outboxTx('readonly',function(store,done){var q=store.getAll();q.onsuccess=function(){done(q.result.filter(function(x){return x.scope===scope;}));};}).catch(function(){return [];}); }
     function pushStudent() {
-        var entries = [];
-        collect('results', localMap('results'), entries, false);
-        return sendEntries(entries);
+        var scope=outboxScope();
+        return backupPending().then(function(){return readPending(scope);}).then(function(pending){
+            if(scope!==outboxScope()) throw new Error('Connection changed');
+            var desired=localMap('results'), entries=[];
+            pending.forEach(function(x){if(!desired.has(x.k)) desired.set(x.k,x.r);});
+            collect('results', desired, entries, false);
+            return sendEntries(entries).then(function(n){return outboxTx('readwrite',function(store){pending.forEach(function(x){if(S.meta.results?.[x.k]?.h) store.delete(x.key);});}).catch(function(){}).then(function(){return n;});});
+        });
     }
 
     /* ---------------- KÉO VỀ ---------------- */
@@ -998,7 +1022,7 @@
         if (!(teacherReady() || studentReady())) { updateBtn(); return Promise.resolve(); }
         if (S.busy) { S.again = true; return Promise.resolve(); }
         S.busy = true; updateBtn();
-        var p = isStu() ? syncStudent() : syncTeacher();
+        var p = Promise.resolve().then(function () { return isStu() ? syncStudent() : syncTeacher(); }).catch(function (e) { S.dirty = true; S.lastErr = msgOf(e); if (isStu()) resultState('error', S.lastErr); });
         return p.then(function () {
             S.busy = false; updateBtn(); refreshModal();
             try { if (!isStu() && window.ClassNet && ClassNet.onSyncDone) ClassNet.onSyncDone(); } catch (e) { }
@@ -1299,6 +1323,7 @@
             var stuRes = (name === 'saveStudentResultsToStorage' && isStu());
             if (stuRes && r !== false) {
                 S.dirty = true;
+                backupPending();
                 if (!effStu()) resultState('nolink');
                 else {
                     resultState('sending');
@@ -1329,12 +1354,13 @@
         try {
             if (S.cfg || S.remoteCfgBusy || location.protocol === 'file:') return;
             S.remoteCfgBusy = true;
-            var u = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '') + 'cloud-config.json?cb=' + Date.now();
+            var u = new URL('cloud-config.json', location.href).href + '?cb=' + Date.now();
             fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
                 S.remoteCfgBusy = false;
                 if (!o || typeof o !== 'object') return;
                 var c = o.token ? parseStuToken(o.token) : ((o.u && o.p) ? { u: normUrl(o.u), p: String(o.p) } : null);
                 if (!c || !c.u || String(c.p).length < 12) return;
+                if (S.stu && S.stu.src !== 'json') return;
                 if (S.stu && S.stu.u === c.u && S.stu.p === c.p) return;
                 S.stu = { u: c.u, p: c.p, ts: Date.now(), src: 'json' }; lsSet(LS_STU, S.stu);
                 S.meta = { cfgId: hash(c.u + '|' + c.p), buildId: String(window.__PRELOADED_BUILD_ID__ || ''), rev: {} }; saveMeta();
@@ -1383,7 +1409,7 @@
             };
         }
         installBtn(); updateBtn();
-        window.addEventListener('online', function () { schedule(true); });
+        window.addEventListener('online', function () { if (!effStu()) fetchRemoteConfig(); schedule(true); });
         document.addEventListener('visibilitychange', function () { if (!document.hidden) schedule(true); });
         window.addEventListener('focus', function () { if (Date.now() - S.lastPullTs > 4000) { S.lastPullTs = Date.now(); schedule(true, true); } });
         if (teacherReady()) { startPolling(); }

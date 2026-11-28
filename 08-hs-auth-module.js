@@ -59,18 +59,32 @@
     }
 
     /* ---------- máy chủ (không bắt buộc) ---------- */
+    function withCloudTimeout(promise, label) {
+        return new Promise(function (resolve, reject) {
+            var done = false;
+            var timer = setTimeout(function () {
+                if (done) return; done = true;
+                reject(new Error((label || 'Máy chủ') + ' phản hồi quá chậm (hết 8 giây). Hãy kiểm tra kết nối rồi thử lại.'));
+            }, 8000);
+            Promise.resolve(promise).then(function (value) {
+                if (done) return; done = true; clearTimeout(timer); resolve(value);
+            }, function (error) {
+                if (done) return; done = true; clearTimeout(timer); reject(error);
+            });
+        });
+    }
     function cloudGet(u) {
         if (!cloudOn()) return Promise.resolve(null);
-        return api().req('GET', 's', cloudKey(u)).then(function (r) { return r && r.ph ? r : null; }, function () { return null; });
+        return withCloudTimeout(api().req('GET', 's', cloudKey(u)), 'Máy chủ tài khoản').then(function (r) { return r && r.ph ? r : null; }, function () { return null; });
     }
     function cloudPut(u, rec) {
         if (!cloudOn()) return Promise.resolve(false);
-        return api().req('PUT', 's', cloudKey(u), rec).then(function () { return true; }, function () { return false; });
+        return withCloudTimeout(api().req('PUT', 's', cloudKey(u), rec), 'Máy chủ tài khoản').then(function () { return true; }, function () { return false; });
     }
     /* Tìm tài khoản: nếu đã kết nối Host (cloudOn) thì kiểm tra trên Host để đảm bảo tài khoản đã bị Giáo viên xoá trên Host sẽ không đăng nhập được nữa */
     function findAccount(u) {
         if (cloudOn()) {
-            return api().req('GET', 's', cloudKey(u)).then(function (r) {
+            return withCloudTimeout(api().req('GET', 's', cloudKey(u)), 'Máy chủ xác thực').then(function (r) {
                 var db = load();
                 if (r && r.ph) {
                     db.users[u] = r;
@@ -81,7 +95,7 @@
                     return null;
                 }
             }, function () {
-                throw new Error('Không xác minh được tài khoản trên máy chủ.');
+                throw new Error('Không xác minh được tài khoản trên máy chủ. Hãy kiểm tra mạng hoặc cấu hình đồng bộ rồi thử lại.');
             });
         }
         var local = load().users[u];

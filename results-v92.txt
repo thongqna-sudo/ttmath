@@ -1,0 +1,18 @@
+PASS all JS syntax
+tests/e2e-v9.cjs
+PASS actual scoring MC TF SA and blank
+PASS class persistence failure/success
+PASS mocked class open fresh topic, deadline, revoked account, wrong role
+tests/monitoring.cjs
+PASS fullscreen then hidden dedup, warning, second submit, repeated hidden
+tests/regression.cjs
+PASS submit failure/retry/success
+PASS quota preserves detail
+PASS public fail closed
+tests/v91-submission.cjs
+PASS V9.1 full detail retained
+PASS V9.1 large beacon defers to full sync queue
+PASS V9.1 server state follows successful PATCH metadata
+PASS V9.1 no teacher receipt workflow
+Browser: BLOCKED net::ERR_BLOCKED_BY_ADMINISTRATOR
+Live Firebase: NOT TESTED

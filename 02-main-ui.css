@@ -1131,3 +1131,63 @@
         }
         #lv-s, #lv-t, #lv-d { touch-action: pan-x pan-y pinch-zoom; }
     
+/* [V9.2.1] FIX HIEN THI VA KHUNG DANG NHAP - doc lap voi Tailwind/CDN */
+#app-wrapper { min-width: 0; }
+#app-wrapper > #left-sidebar { flex: 0 0 250px; min-width: 0; }
+#app-wrapper > #right-pane { flex: 1 1 0; min-width: 0; width: 0; }
+#app-wrapper input, #app-wrapper select, #app-wrapper textarea,
+#host-hs-acc-modal input, #host-hs-acc-modal select { max-width: 100%; box-sizing: border-box; }
+
+/* Login modal: khung luon nam giua va cac truong nhap khong bi keo gian */
+#login-modal { box-sizing: border-box !important; min-width: 0 !important; min-height: 0 !important; padding: 12px !important; }
+#login-modal > div:first-child {
+  width: min(440px, 92vw) !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: calc(100dvh - 24px) !important;
+  margin: auto !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+#login-modal label { display: block; max-width: 100%; }
+#login-modal input:not([type="checkbox"]), #login-modal select {
+  display: block; width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+}
+#login-modal [id$="-box"] { width: 100%; min-width: 0; }
+#login-modal [id$="-box"] input { flex: 1 1 0; min-width: 0; }
+
+/* Modal quan ly tai khoan HS: khong phu thuoc utility class cua Tailwind */
+#host-hs-acc-modal {
+  position: fixed !important; inset: 0 !important; z-index: 99990 !important;
+  display: none; align-items: center !important; justify-content: center !important;
+  width: 100vw !important; height: 100dvh !important; max-width: none !important;
+  padding: 12px !important; box-sizing: border-box !important; overflow: auto !important;
+  background: rgba(15,23,42,.78) !important;
+}
+#host-hs-acc-modal.open { display: flex !important; }
+#host-hs-acc-modal > .ham-panel {
+  position: relative !important; display: flex !important; flex: 0 1 900px !important;
+  flex-direction: column !important; width: min(900px, calc(100vw - 24px)) !important;
+  min-width: 0 !important; max-width: 900px !important;
+  height: auto !important; max-height: calc(100dvh - 24px) !important;
+  margin: auto !important; overflow: hidden !important; box-sizing: border-box !important;
+  background: #fff !important; border: 2px solid #bfdbfe !important; border-radius: 18px !important;
+}
+#host-hs-acc-modal .ham-head { flex: 0 0 auto; min-width: 0; }
+#host-hs-acc-modal .ham-head > div { min-width: 0; overflow-wrap: anywhere; }
+#host-hs-acc-modal .ham-body { flex: 1 1 auto; min-height: 0; width: 100%; box-sizing: border-box; overflow: auto; }
+#host-hs-acc-modal .ham-card { width: 100%; min-width: 0; box-sizing: border-box; }
+#host-hs-acc-modal .ham-body .grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; width: 100%; min-width: 0; }
+#host-hs-acc-modal .ham-body .grid > * { min-width: 0; width: 100%; }
+#host-hs-acc-modal .ham-inp { width: 100% !important; min-width: 0 !important; }
+#host-hs-acc-modal .ham-row { min-width: 0; flex-wrap: wrap; }
+#host-hs-acc-modal .ham-row > * { min-width: 0; }
+#host-hs-acc-modal > .ham-panel > .px-5 { flex: 0 0 auto; min-width: 0; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 640px) {
+  #host-hs-acc-modal { padding: 6px !important; }
+  #host-hs-acc-modal > .ham-panel { width: calc(100vw - 12px) !important; max-height: calc(100dvh - 12px) !important; border-radius: 12px !important; }
+  #host-hs-acc-modal .ham-body { padding: 10px !important; }
+  #host-hs-acc-modal .ham-body .grid { grid-template-columns: minmax(0, 1fr) !important; }
+  #host-hs-acc-modal .ham-head { padding: 10px 12px !important; }
+  #host-hs-acc-modal .ham-row { align-items: flex-start; }
+}
