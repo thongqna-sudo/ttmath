@@ -18,8 +18,110 @@ function descendantIds(folderId){const fs=allFolders(),out=new Set([folderId]);l
 function drawSubjects(){subjectNav.replaceChildren();subjects.forEach(sub=>{const b=document.createElement('button');b.type='button';b.textContent=sub==='Đề thi THPT Quốc gia'?'ĐỀ THI THPT QUỐC GIA':'TOÁN '+(sub.match(/\d+/)||[''])[0];b.setAttribute('aria-pressed',String(sub===selectedSubject));b.onclick=()=>{selectedSubject=sub;selectedFolder=null;Array.from(subjectNav.children).forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));drawFolders();drawPosts()};subjectNav.append(b)});subjectNav.append(loginButton);}
 function drawFolders(){folderNav.replaceChildren();const roots=rootsFor(selectedSubject);roots.forEach(f=>{const b=document.createElement('button');b.type='button';b.textContent='📁 '+f.name;b.setAttribute('aria-pressed',String(selectedFolder===f.id));b.onclick=()=>{selectedFolder=f.id;drawFolders();drawPosts()};folderNav.append(b)});const unfiled=publicList().some(t=>t.subject===selectedSubject&&!roots.some(f=>descendantIds(f.id).has(t.folderId)));if(unfiled){const b=document.createElement('button');b.type='button';b.textContent='📄 Bài ngoài thư mục';b.setAttribute('aria-pressed',String(selectedFolder==='__guest_unfiled'));b.onclick=()=>{selectedFolder='__guest_unfiled';drawFolders();drawPosts()};folderNav.append(b)}if(!roots.length&&!unfiled){const p=document.createElement('span');p.textContent='Chưa có thư mục được cấu hình.';folderNav.append(p)}}
 function drawPosts(){const data=publicList();const host=root.querySelector('#guest-posts'),preview=root.querySelector('#guest-preview');host.replaceChildren();preview.hidden=true;host.hidden=true;const title=root.querySelector('#guest-current-title');title.hidden=true;const folder=allFolders().find(f=>f.id===selectedFolder);root.querySelector('#guest-current-title').textContent=folder?folder.name+' · BÀI ĐÃ XUẤT BẢN CÔNG KHAI':'Chọn một thư mục để xem bài học công khai';const term=search.value.trim().toLocaleLowerCase("vi");if(!selectedFolder&&!term)return;const unfiled=selectedFolder==='__guest_unfiled';const roots=unfiled?rootsFor(selectedSubject):[];const ids=selectedFolder&&!unfiled?descendantIds(selectedFolder):null;if(unfiled)title.textContent='Bài công khai ngoài thư mục';const matches=data.filter(t=>(unfiled?t.subject===selectedSubject&&!roots.some(f=>descendantIds(f.id).has(t.folderId)):ids?ids.has(t.folderId):t.subject===selectedSubject)&&(!term||String(t.subtitle||t.title||"").toLocaleLowerCase("vi").includes(term)));if(term)title.textContent="Kết quả tìm kiếm công khai";if(matches.length){title.hidden=false;host.hidden=false;matches.sort((a,b)=>(a.order||0)-(b.order||0));matches.forEach(t=>{const card=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p'),b=document.createElement('button');h.textContent=t.subtitle||t.title||'Bài học';h.style.fontWeight='800';p.textContent=(t.subject||selectedSubject)+' · Đã xuất bản công khai';b.textContent='Xem bài học';b.onclick=()=>previewTopic(t);card.append(h,p,b);host.append(card)})}}
-function plain(x){const d=new DOMParser().parseFromString(String(x||''),'text/html');return d.body.textContent||'';}
-function previewTopic(t){const fresh=publicList().find(x=>x.id===t.id);if(!fresh)return;const p=root.querySelector('#guest-preview');p.replaceChildren();p.hidden=false;const h=document.createElement('h2');h.textContent=fresh.subtitle||fresh.title||'Bài học';h.style.cssText='font-size:22px;font-weight:900;margin-bottom:12px';p.append(h);(fresh.questions||[]).forEach((q,i)=>{const a=document.createElement('p');a.style.margin='12px 0';a.textContent='Câu '+(i+1)+'. '+plain(q.text||q.question||q.content);p.append(a);(q.options||[]).forEach((o,j)=>{const v=document.createElement('div');v.textContent=String.fromCharCode(65+j)+'. '+plain(typeof o==='string'?o:o.text);p.append(v)})});if(window.renderMathInElement)try{renderMathInElement(p,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})}catch(e){}p.scrollIntoView({block:'start'});}
+// Public content comes from the server: reuse the editor's formatter, but never
+// attach its raw HTML to the live document. Rebuild only passive question markup.
+const guestTags={
+ 'http://www.w3.org/1999/xhtml':new Set('div span p br b strong i em u s strike sub sup img table thead tbody tfoot tr th td colgroup col ul ol li blockquote hr'.split(' ')),
+ 'http://www.w3.org/1998/Math/MathML':new Set('math semantics annotation mrow mi mn mo mtext mspace ms mfrac msqrt mroot mstyle merror mpadded mphantom menclose msub msup msubsup munder mover munderover mmultiscripts mprescripts none mtable mtr mtd mlabeledtr'.split(' ')),
+ 'http://www.w3.org/2000/svg':new Set('svg g path line rect polygon polyline circle ellipse'.split(' '))
+};
+const guestHtmlNS='http://www.w3.org/1999/xhtml';
+const guestStyleProps='width height min-width max-width min-height max-height margin margin-top margin-right margin-bottom margin-left padding padding-top padding-right padding-bottom padding-left top bottom left right vertical-align text-align white-space display float clear font-size font-weight font-style color background-color border-width border-top-width border-bottom-width border-left-width border-right-width border-style border-top-style border-bottom-style border-left-style border-right-style border-color border-top-color border-bottom-color border-left-color border-right-color line-height --tbl-min'.split(' ');
+const guestMathAttrs=new Set('display mathvariant mathsize mathcolor stretchy fence separator form lspace rspace minsize maxsize symmetric largeop movablelimits accent accentunder align columnalign rowalign columnspacing rowspacing columnlines rowlines rowstretch columnspan rowspan width height depth voffset lquote rquote scriptlevel displaystyle notation bevelled linethickness'.split(' '));
+const guestSvgAttrs=new Set('width height viewBox preserveAspectRatio d x y x1 x2 y1 y2 cx cy r rx ry points fill stroke stroke-width stroke-linecap stroke-linejoin transform'.split(' '));
+const guestImageSrc=/^data:image\/(?:png|jpe?g|gif|webp|svg\+xml|bmp);base64,[A-Za-z0-9+/]+={0,2}$/i;
+function guestSafeNode(n,parent){
+ if(n.nodeType===3){parent.append(document.createTextNode(n.nodeValue));return;}
+ if(n.nodeType!==1)return;
+ const ns=n.namespaceURI,tag=n.localName,allowed=guestTags[ns];
+ if(!allowed||!allowed.has(tag))return;
+ if(tag==='img'&&!guestImageSrc.test(n.getAttribute('src')||'')){
+  const m=document.createElement('span');m.className='guest-media-error';m.textContent='[Hình ảnh không hợp lệ hoặc không được nhúng]';parent.append(m);return;
+ }
+ const el=ns===guestHtmlNS?document.createElement(tag):document.createElementNS(ns,tag);
+ for(const attr of n.attributes){
+  const key=attr.name,val=attr.value;
+  if(key==='class'&&/^[\w\s-]+$/.test(val))el.setAttribute(key,val);
+  else if(key==='aria-hidden'&&/^(true|false)$/.test(val))el.setAttribute(key,val);
+  else if(key==='title'&&ns===guestHtmlNS)el.setAttribute(key,val);
+  else if(ns===guestHtmlNS&&tag==='img'&&['src','alt','data-al'].includes(key))el.setAttribute(key,val);
+  else if(ns===guestHtmlNS&&['td','th','col'].includes(tag)&&['colspan','rowspan','span'].includes(key)&&/^\d{1,3}$/.test(val))el.setAttribute(key,val);
+  else if(ns==='http://www.w3.org/1998/Math/MathML'&&(guestMathAttrs.has(key)||(tag==='annotation'&&key==='encoding'&&val==='application/x-tex'))&&/^[\w\s.,%#+-]+(?:\/x-tex)?$/.test(val))el.setAttribute(key,val);
+  else if(ns==='http://www.w3.org/2000/svg'&&guestSvgAttrs.has(key)&&/^[\w\s.,%#+()\-]+$/.test(val)&&!/url\s*\(/i.test(val))el.setAttribute(key,val);
+ }
+ if(n.style&&el.style){for(const prop of guestStyleProps){const val=n.style.getPropertyValue(prop);if(val&&/^[\w\s.,%#+()\-]+$/.test(val)&&!/url\s*\(/i.test(val))el.style.setProperty(prop,val);}}
+ for(const child of n.childNodes)guestSafeNode(child,el);
+ parent.append(el);
+}
+function guestRenderContent(target,raw){
+ target.classList.add('math-content','guest-rich');
+ const source=String(raw??'');
+ try{
+  const template=document.createElement('template');
+  template.innerHTML=formatMathAndChemHTML(source,{center:true});
+  const fragment=document.createDocumentFragment();
+  for(const n of template.content.childNodes)guestSafeNode(n,fragment);
+  target.append(fragment);
+ }catch(e){
+  target.textContent=source.replace(/@@(?:IMG|TBL)_[A-Za-z0-9+/=_-]+(?:~\d+x\d+)?@@/g,'[Không hiển thị được hình/bảng]');
+  console.warn('Public question render failed',e);
+ }
+ // A damaged legacy token must not stretch the whole guest page.
+ const walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){
+  const n=walker.currentNode;
+  if(n.nodeValue.includes('@@IMG_')||n.nodeValue.includes('@@TBL_'))n.nodeValue=n.nodeValue.replace(/@@(?:IMG|TBL)_[A-Za-z0-9+/=_-]*(?:~\d+x\d+)?(?:@@)?/g,'[Không hiển thị được hình/bảng]');
+ }
+}
+let guestMathLoad=null,guestPreviewRevision=0;
+function guestLoadMath(){
+ if(window.katex)return Promise.resolve();
+ if(!guestMathLoad){
+  guestMathLoad=Promise.resolve().then(()=>{
+   if(typeof window.__code98LoadLib!=='function')throw new Error('KaTeX loader unavailable');
+   return window.__code98LoadLib('katex',['https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js','https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js','https://unpkg.com/katex@0.16.9/dist/katex.min.js']);
+  }).then(()=>{
+   if(!window.katex)throw new Error('KaTeX unavailable');
+   if(!document.querySelector('link[data-kx-fb]')){const l=document.createElement('link');l.rel='stylesheet';l.setAttribute('data-kx-fb','1');l.href='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css';document.head.append(l);}
+  }).catch(e=>{guestMathLoad=null;throw e;});
+ }
+ return guestMathLoad;
+}
+function renderGuestTopic(p,fresh){
+ p.replaceChildren();
+ const h=document.createElement('h2');h.textContent=fresh.subtitle||fresh.title||'Bài học';h.className='guest-preview-title';p.append(h);
+ const questions=Array.isArray(fresh.questions)?fresh.questions:[];
+ const seenGroups=new Set();
+ questions.forEach((q,i)=>{
+  if(!q||typeof q!=='object')return;
+  if(q.gid&&!seenGroups.has(q.gid)){
+   seenGroups.add(q.gid);
+   const members=questions.map((x,j)=>({x,j})).filter(m=>m.x&&m.x.gid===q.gid);
+   const info=members.find(m=>m.x.ginfo);
+   if(info){const group=document.createElement('div');group.className='guest-group';const label=document.createElement('strong');label.textContent='Dữ kiện chung (Câu '+(i+1)+(members.length>1?' – '+(members[members.length-1].j+1):'')+')';group.append(label);const body=document.createElement('div');guestRenderContent(body,info.x.ginfo);group.append(body);p.append(group);}
+  }
+  const card=document.createElement('article');card.className='guest-question';
+  const stem=document.createElement('div');stem.className='guest-stem';
+  const label=document.createElement('strong');label.textContent='Câu '+(i+1)+'. ';stem.append(label);
+  const body=document.createElement('div');body.className='guest-stem-body';guestRenderContent(body,q.text??q.question??q.content??'');stem.append(body);card.append(stem);
+  if(q.type==='sa'){
+   const line=document.createElement('div');line.className='guest-short-answer';line.textContent='Trả lời: ................................';card.append(line);
+  }else{
+   const options=Array.isArray(q.options)?q.options:[];
+   options.forEach((o,j)=>{const row=document.createElement('div');row.className='guest-option';const l=document.createElement('strong');l.textContent=q.type==='tf'?String.fromCharCode(97+j)+')':String.fromCharCode(65+j)+'.';const v=document.createElement('div');guestRenderContent(v,typeof o==='string'?o:o?.text);row.append(l,v);card.append(row);});
+  }
+  p.append(card);
+ });
+}
+function previewTopic(t){
+ const fresh=publicList().find(x=>x.id===t.id);if(!fresh)return;
+ const p=root.querySelector('#guest-preview'),revision=++guestPreviewRevision;
+ p.hidden=false;renderGuestTopic(p,fresh);p.scrollIntoView({block:'start'});
+ if(!window.katex&&p.querySelector('.math-fallback')){
+  const note=document.createElement('p');note.className='guest-math-status';note.textContent='Đang tải bộ hiển thị công thức toán…';p.prepend(note);
+  guestLoadMath().then(()=>{if(revision===guestPreviewRevision&&!p.hidden&&!root.hidden&&publicList().some(x=>x.id===fresh.id))renderGuestTopic(p,fresh);}).catch(()=>{if(revision===guestPreviewRevision&&!p.hidden)note.textContent='Chưa tải được bộ hiển thị công thức. Kiểm tra kết nối mạng, sau đó mở lại bài học.';});
+ }
+}
 function unpackPublic(data){return Object.values(data||{}).map(v=>{try{const o=JSON.parse(v.d);return o&&o.id===v.k?o:null}catch(e){return null}}).filter(Boolean);}
 async function pull(force){
  if(loading||(!force&&Date.now()-lastFetch<12000))return;

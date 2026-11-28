@@ -1,0 +1,5 @@
+PASS all 8 original Node .cjs test suites
+PASS Chromium 0.16.27: actual KaTeX HTML/MathML, embedded PNGs, Word table, MC/TF/SA, group data, damaged token, inert remote HTML, no answer disclosure in preview, public-only, 390px width
+PASS late KaTeX recovery rerenders current preview
+PASS desktop width 1280px
+Note: browser fixture with local KaTeX (not deployed CDN 0.16.9) and mock public topic, not live Firebase/GitHub Pages.

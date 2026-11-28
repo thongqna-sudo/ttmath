@@ -6,3 +6,21 @@
 #guest-home #guest-subject-nav .guest-login-btn{background:linear-gradient(135deg,#f59e0b,#ea580c)!important;color:#fff!important;border:2px solid #fed7aa!important;box-shadow:0 3px 10px #9a341233;font-weight:900;min-width:max-content;letter-spacing:.01em}
 #guest-home #guest-subject-nav .guest-login-btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
 #guest-home #guest-subject-nav .guest-login-btn:focus-visible{outline:3px solid #fcd34d;outline-offset:2px}
+
+/* V9.2.4 - public lesson content uses the same math/image/table formatter as the editor. */
+#guest-home #guest-preview{white-space:normal;min-width:0;max-width:100%;overflow-wrap:anywhere;color:#172b44;font:normal 18px/1.6 Roboto,Arial,sans-serif}
+#guest-preview :not(.katex):not(.katex *){font-family:Roboto,Arial,sans-serif}
+#guest-preview .guest-preview-title{font-size:24px;font-weight:800;margin:0 0 16px;color:#17365d}
+#guest-preview .guest-question{min-width:0;border-top:1px solid #dbe4ee;padding:14px 0;overflow:hidden}
+#guest-preview .guest-stem{margin:0 0 10px}
+#guest-preview .guest-stem-body{display:inline;white-space:pre-wrap}
+#guest-preview .guest-rich{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+#guest-preview .guest-option{display:grid;grid-template-columns:2em minmax(0,1fr);align-items:start;gap:5px;margin:6px 0}
+#guest-preview .guest-option .guest-rich{white-space:pre-wrap}
+#guest-home #guest-preview img{width:auto;max-width:100%;height:auto;max-height:none;object-fit:contain;border-radius:0;vertical-align:middle}
+#guest-preview .guest-group{padding:12px;margin:12px 0;background:#f0f6fc;border-left:3px solid #1759a5;border-radius:6px}
+#guest-preview .guest-short-answer{padding:6px 0;color:#52677f}
+#guest-preview .guest-math-status,#guest-preview .guest-media-error{color:#94510d;font-size:14px}
+#guest-preview .katex-display,#guest-preview .q-tbl-wrap{max-width:100%;overflow-x:auto}
+#guest-preview .katex .katex-html{white-space:normal}
+@media(max-width:600px){#guest-home{padding:10px}#guest-home #guest-preview{padding:12px;font-size:16px}#guest-preview .guest-preview-title{font-size:20px}}
