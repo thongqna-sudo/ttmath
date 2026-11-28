@@ -1,0 +1,11 @@
+TTMath V9.2.2 - GitHub Pages path repair
+PASS 52 local CSS/JS references resolve from repository root
+PASS 51 data-local-module keys are present in export-sources.js
+PASS export-helper.js loads root-level export-sources.js
+PASS JavaScript syntax: 30 files
+PASS tests/regression.cjs
+PASS tests/e2e-v9.cjs
+PASS tests/monitoring.cjs
+PASS tests/v91-submission.cjs
+BROWSER: not completed in this execution environment (Chromium navigation returned ERR_BLOCKED_BY_ADMINISTRATOR).
+FIREBASE/LIVE QUIZ: not tested; these require the user's configured Firebase project and external network access.

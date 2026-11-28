@@ -1,8 +1,8 @@
 const fs = require('fs');
 const assert = require('assert');
-const cloud = fs.readFileSync('js/07-cloudsync-module.js', 'utf8');
-const panel = fs.readFileSync('js/28-reliability.js', 'utf8');
-const core = fs.readFileSync('js/09-core-app.js', 'utf8');
+const cloud = fs.readFileSync('07-cloudsync-module.js', 'utf8');
+const panel = fs.readFileSync('28-reliability.js', 'utf8');
+const core = fs.readFileSync('09-core-app.js', 'utf8');
 
 // Full-detail guarantee: the exit beacon must never replace the detail field with null.
 const beacon = cloud.slice(cloud.indexOf('    function flushBeacon()'), cloud.indexOf('    var localWaited', cloud.indexOf('    function flushBeacon()')));

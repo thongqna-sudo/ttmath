@@ -47,7 +47,7 @@
 <!-- CODE125: Trộn đề thi - thêm 2 nút "📊 Xuất đáp án QM" và "📊 Xuất đáp án TNMaker": tải file Excel (.xlsx) đáp án tất cả mã đề theo cấu trúc phiếu TLTN 2025 (Phần I ≤40 câu, Phần II ≤8 câu x 4 ý Đ/S, Phần III ≤6 câu) để nhập thẳng vào app chấm thi QM / TNMaker; chạy được trên GitHub Pages (thư viện Excel tự tải dự phòng từ CDN khác). -->
     <!-- CODE123: (1) Mục TRỘN ĐỀ THI có thêm nút "NHẬP FILE WORD ENGLISH" (đáp án gạch chân, nhóm [ ], "Read the" = giữ số câu chỉ đảo A-D, nhóm khác đảo cả câu và đáp án); (2) xuất Word đề English đúng định dạng file mẫu "ĐỀ MẪU ANH" (chữ "Question", bảng tiêu đề, đáp án 4/2/1 cột, dòng "Answer:", THE END); (3) đảo đáp án thì chữ cái trong lời giải ("Chọn D.") tự đổi theo; (4) giữ chữ in nghiêng khi nhập English; (5) chạy được trên GitHub Pages (đặt tên file index.html) -->
     <!-- CODE121: (1) Tạo & chỉnh sửa đề: thêm nút "NHẬP FILE WORD ENGLISH" (đáp án gạch chân, nhóm [ ], "Read the" = giữ số câu, hướng dẫn sau "Answer:"); (2) Đề English hiển thị "Question n."; (3) Xem kết quả: nút "Instructions"; (4) Tối ưu chạy trên GitHub Pages (index.html, .nojekyll). -->
-<script id="code88-reload-home" src="js/01-code88-reload-home.js" data-local-module="js/01-code88-reload-home.js"></script>
+<script id="code88-reload-home" src="01-code88-reload-home.js" data-local-module="js/01-code88-reload-home.js"></script>
 <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin="">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="">
@@ -79,8 +79,8 @@
     <!-- CODE68: (1) Đăng nhập Giáo viên có MẬT KHẨU: lần đầu nhập Họ tên + Mật khẩu + Xác nhận; các lần sau chỉ nhập Mật khẩu (kể cả trên GitHub); (2) Mật khẩu lưu dạng mã băm SHA-256 và được đóng gói vào index.html khi bấm "Tải index.html"; (3) Trang GitHub chưa có mật khẩu thì không cho giáo viên tự tạo; (4) Sửa lỗi: charset đặt đầu trang, file xuất ra không đẩy charset xuống cuối, không còn tự đăng nhập Giáo viên không cần mật khẩu, chống lỗi khi gọi bộ dựng ma trận cũ đã bị gỡ -->
     <!-- CODE67: QUẢN LÍ LỚP HỌC có nút ☁️ ĐỒNG BỘ (Firebase) như Thư viện: (1) Nút ĐỒNG BỘ + khung trạng thái ngay trong Quản lí lớp học; (2) Lớp tự đẩy lên máy chủ khi bật đồng bộ / khi lưu / mỗi 10 giây, báo lỗi rõ ràng; (3) Link + QR vào lớp cho học sinh; (4) Học sinh có tên trong danh sách lớp tự vào lớp; (5) Học sinh nhập mã kết nối nếu chưa có link; (6) Đề được giao tự đưa lên máy chủ và tự tải khi bấm Làm bài -->
     <!-- CODE66: thêm LỚP HỌC cho học sinh + phê duyệt của giáo viên -->
-    <script src="js/02-host-detection.js" data-local-module="js/02-host-detection.js"></script>
-    <link rel="stylesheet" href="css/01-host-visibility.css" data-local-module="css/01-host-visibility.css">
+    <script src="02-host-detection.js" data-local-module="js/02-host-detection.js"></script>
+    <link rel="stylesheet" href="01-host-visibility.css" data-local-module="css/01-host-visibility.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
     <meta name="theme-color" content="#0f766e">
     <meta name="format-detection" content="telephone=no">
@@ -150,7 +150,7 @@
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- CODE99: (1) Thư viện giáo viên: bấm ▲ ▼ di chuyển môn/thư mục thì giữ nguyên vị trí cuộn, không nhảy lên đầu; (2) Trang chủ: Học sinh tiêu biểu xếp hạng ít nhất Top 3 (tối đa Top 10), cuộn chuột để xem thêm; (3) Trộn đề thi: khung chiếm trọn màn hình; (4) giữ các cải tiến CODE98. -->
     <!-- CODE98: (1) Trộn đề thi - file Word: các câu liền kề (không còn khoảng trống lớn cuối trang do giữ cả khối câu hỏi sang trang sau); (2) Đáp án Phần I A. B. C. D. thụt vào đúng mẫu đề Bộ GD&ĐT; (3) GitHub Pages: tự tải dự phòng thư viện JSZip từ CDN khác khi CDN chính bị chặn/chậm. -->
-    <script src="js/03-library-loader.js" data-local-module="js/03-library-loader.js"></script>
+    <script src="03-library-loader.js" data-local-module="js/03-library-loader.js"></script>
     <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -159,31 +159,31 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <!-- CODE114: (1) Trộn đề thi - file Word: các ý (a) (b) (c) (d) / (1) (2) (3)... của Phần I (VD câu "Số phát biểu đúng là"), Phần II, Phần III (VD câu 4, câu 6) tự thụt vào ~0,5 cm so với chữ "Câu n." đúng mẫu đề của Bộ GD&ĐT; (2) đáp án Phần I tự chia 1 dòng (4 cột) / 2 dòng (2 cột) / 4 dòng (1 cột) theo độ rộng thật của từng đáp án (kể cả công thức, chỉ số hóa học, hình ảnh); (3) GitHub Pages: tự tải dự phòng KaTeX / XLSX / QR / PeerJS / confetti từ CDN khác khi CDN chính bị chặn. -->
-    <script src="js/04-library-fallback.js" data-local-module="js/04-library-fallback.js"></script>
+    <script src="04-library-fallback.js" data-local-module="js/04-library-fallback.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/02-main-ui.css" data-local-module="css/02-main-ui.css">
+    <link rel="stylesheet" href="02-main-ui.css" data-local-module="css/02-main-ui.css">
 
-<link rel="stylesheet" id="code77-style" href="css/03-code77-style.css" data-local-module="css/03-code77-style.css">
-<script id="code77-sakb" src="js/05-code77-sakb.js" data-local-module="js/05-code77-sakb.js"></script>
+<link rel="stylesheet" id="code77-style" href="03-code77-style.css" data-local-module="css/03-code77-style.css">
+<script id="code77-sakb" src="05-code77-sakb.js" data-local-module="js/05-code77-sakb.js"></script>
 
-<link rel="stylesheet" id="code79-editor-font" href="css/04-code79-editor-font.css" data-local-module="css/04-code79-editor-font.css">
-<link rel="stylesheet" href="css/05-empty-header.css" data-local-module="css/05-empty-header.css">
+<link rel="stylesheet" id="code79-editor-font" href="04-code79-editor-font.css" data-local-module="css/04-code79-editor-font.css">
+<link rel="stylesheet" href="05-empty-header.css" data-local-module="css/05-empty-header.css">
 
-<link rel="stylesheet" id="code83-home-style" href="css/06-code83-home-style.css" data-local-module="css/06-code83-home-style.css">
-<link rel="stylesheet" id="code117-style" href="css/07-code117-style.css" data-local-module="css/07-code117-style.css">
-<link rel="stylesheet" id="code153-css" href="css/08-code153-css.css" data-local-module="css/08-code153-css.css">
-<link rel="stylesheet" id="code157-css" href="css/09-code157-css.css" data-local-module="css/09-code157-css.css">
-<link rel="stylesheet" id="code158-css" href="css/10-code158-css.css" data-local-module="css/10-code158-css.css">
-<link rel="stylesheet" id="code160-style" href="css/11-code160-style.css" data-local-module="css/11-code160-style.css">
-<link rel="stylesheet" href="css/12-tailwind-generated.css" data-local-module="css/12-tailwind-generated.css"><link rel="stylesheet" href="css/13-live-quiz.css" data-local-module="css/13-live-quiz.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&amp;display=swap&amp;subset=vietnamese"><link rel="stylesheet" id="code99-css" href="css/14-code99-css.css" data-local-module="css/14-code99-css.css">
-<link rel="stylesheet" id="horizontal-top-toolbar-css" href="css/15-horizontal-top-toolbar-css.css" data-local-module="css/15-horizontal-top-toolbar-css.css">
+<link rel="stylesheet" id="code83-home-style" href="06-code83-home-style.css" data-local-module="css/06-code83-home-style.css">
+<link rel="stylesheet" id="code117-style" href="07-code117-style.css" data-local-module="css/07-code117-style.css">
+<link rel="stylesheet" id="code153-css" href="08-code153-css.css" data-local-module="css/08-code153-css.css">
+<link rel="stylesheet" id="code157-css" href="09-code157-css.css" data-local-module="css/09-code157-css.css">
+<link rel="stylesheet" id="code158-css" href="10-code158-css.css" data-local-module="css/10-code158-css.css">
+<link rel="stylesheet" id="code160-style" href="11-code160-style.css" data-local-module="css/11-code160-style.css">
+<link rel="stylesheet" href="12-tailwind-generated.css" data-local-module="css/12-tailwind-generated.css"><link rel="stylesheet" href="13-live-quiz.css" data-local-module="css/13-live-quiz.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&amp;display=swap&amp;subset=vietnamese"><link rel="stylesheet" id="code99-css" href="14-code99-css.css" data-local-module="css/14-code99-css.css">
+<link rel="stylesheet" id="horizontal-top-toolbar-css" href="15-horizontal-top-toolbar-css.css" data-local-module="css/15-horizontal-top-toolbar-css.css">
 
 
-<link rel="stylesheet" id="top-banner-css" href="css/16-top-banner-css.css" data-local-module="css/16-top-banner-css.css">
-<link rel="stylesheet" id="banner-ratio-and-subject-tabs-css" href="css/17-banner-ratio-and-subject-tabs-css.css" data-local-module="css/17-banner-ratio-and-subject-tabs-css.css">
+<link rel="stylesheet" id="top-banner-css" href="16-top-banner-css.css" data-local-module="css/16-top-banner-css.css">
+<link rel="stylesheet" id="banner-ratio-and-subject-tabs-css" href="17-banner-ratio-and-subject-tabs-css.css" data-local-module="css/17-banner-ratio-and-subject-tabs-css.css">
 
-<link rel="stylesheet" id="banner-exact-reference-ratio-final" href="css/18-banner-exact-reference-ratio-final.css" data-local-module="css/18-banner-exact-reference-ratio-final.css">
-<script src="js/export-helper.js" data-export-helper></script>
+<link rel="stylesheet" id="banner-exact-reference-ratio-final" href="18-banner-exact-reference-ratio-final.css" data-local-module="css/18-banner-exact-reference-ratio-final.css">
+<script src="export-helper.js" data-export-helper></script>
 </head>
 <body>
     <div id="app-wrapper" style="width: 1894px; height: 900px; --stage-h: 900px; transform: translate(0px, 0.0580781px) scale(0.810982); top: 0px;">
@@ -1103,33 +1103,33 @@
         </div>
     </div>
 
-    <script src="js/06-live-quiz.js" data-local-module="js/06-live-quiz.js"></script>
-    <script id="cloudsync-module" src="js/07-cloudsync-module.js" data-local-module="js/07-cloudsync-module.js"></script>
-    <script id="hs-auth-module" src="js/08-hs-auth-module.js" data-local-module="js/08-hs-auth-module.js"></script>
-    <script src="js/09-core-app.js" data-local-module="js/09-core-app.js"></script>
-    <script src="js/10-mobile-score-collapse.js" data-local-module="js/10-mobile-score-collapse.js"></script>
+    <script src="06-live-quiz.js" data-local-module="js/06-live-quiz.js"></script>
+    <script id="cloudsync-module" src="07-cloudsync-module.js" data-local-module="js/07-cloudsync-module.js"></script>
+    <script id="hs-auth-module" src="08-hs-auth-module.js" data-local-module="js/08-hs-auth-module.js"></script>
+    <script src="09-core-app.js" data-local-module="js/09-core-app.js"></script>
+    <script src="10-mobile-score-collapse.js" data-local-module="js/10-mobile-score-collapse.js"></script>
 
-    <script id="classnet-module" src="js/11-classnet-module.js" data-local-module="js/11-classnet-module.js"></script>
+    <script id="classnet-module" src="11-classnet-module.js" data-local-module="js/11-classnet-module.js"></script>
 
-<script id="code83-home-js" src="js/12-code83-home-js.js" data-local-module="js/12-code83-home-js.js"></script>
-<script id="code94-mathtype" src="js/13-code94-mathtype.js" data-local-module="js/13-code94-mathtype.js"></script>
-<script id="code93-mix" src="js/14-code93-mix.js" data-local-module="js/14-code93-mix.js"></script>
+<script id="code83-home-js" src="12-code83-home-js.js" data-local-module="js/12-code83-home-js.js"></script>
+<script id="code94-mathtype" src="13-code94-mathtype.js" data-local-module="js/13-code94-mathtype.js"></script>
+<script id="code93-mix" src="14-code93-mix.js" data-local-module="js/14-code93-mix.js"></script>
 
-<script id="code99-avatar" src="js/15-code99-avatar.js" data-local-module="js/15-code99-avatar.js"></script>
+<script id="code99-avatar" src="15-code99-avatar.js" data-local-module="js/15-code99-avatar.js"></script>
 
-<script id="code121-english" src="js/16-code121-english.js" data-local-module="js/16-code121-english.js"></script>
-<script id="code103-reload-home" src="js/17-code103-reload-home.js" data-local-module="js/17-code103-reload-home.js"></script>
+<script id="code121-english" src="16-code121-english.js" data-local-module="js/16-code121-english.js"></script>
+<script id="code103-reload-home" src="17-code103-reload-home.js" data-local-module="js/17-code103-reload-home.js"></script>
 
-<script id="code126-bank" src="js/18-code126-bank.js" data-local-module="js/18-code126-bank.js"></script>
-<script id="code129-bank" src="js/19-code129-bank.js" data-local-module="js/19-code129-bank.js"></script>
-<script id="code153-bank-import" src="js/20-code153-bank-import.js" data-local-module="js/20-code153-bank-import.js"></script>
+<script id="code126-bank" src="18-code126-bank.js" data-local-module="js/18-code126-bank.js"></script>
+<script id="code129-bank" src="19-code129-bank.js" data-local-module="js/19-code129-bank.js"></script>
+<script id="code153-bank-import" src="20-code153-bank-import.js" data-local-module="js/20-code153-bank-import.js"></script>
 
-<script id="code162-bank-word" src="js/21-code162-bank-word.js" data-local-module="js/21-code162-bank-word.js"></script>
+<script id="code162-bank-word" src="21-code162-bank-word.js" data-local-module="js/21-code162-bank-word.js"></script>
 
-<script id="code164-designer" src="js/22-code164-designer.js" data-local-module="js/22-code164-designer.js"></script>
+<script id="code164-designer" src="22-code164-designer.js" data-local-module="js/22-code164-designer.js"></script>
 
 <!-- ==================== MODULE QUẢN LÝ TÀI KHOẢN HỌC SINH ==================== -->
-<link rel="stylesheet" id="teacher-del-hs-styles" href="css/19-teacher-del-hs-styles.css" data-local-module="css/19-teacher-del-hs-styles.css">
+<link rel="stylesheet" id="teacher-del-hs-styles" href="19-teacher-del-hs-styles.css" data-local-module="css/19-teacher-del-hs-styles.css">
 <div id="host-hs-acc-modal" class="no-print"><div class="ham-panel">
  <div class="ham-head"><div><h3 class="text-lg font-black uppercase">👥 Tạo và quản lý tài khoản học sinh</h3><p class="text-xs font-bold text-blue-100 mt-1">Giáo viên quản lý tài khoản trong hệ thống đồng bộ của mình</p></div><button type="button" onclick="TeacherHsAccountManager.close()" class="p-2 font-black text-xl">✕</button></div>
  <div class="ham-body">
@@ -1141,17 +1141,17 @@
   <div class="ham-card"><div class="font-black text-slate-800 mb-2">📋 TẤT CẢ TÀI KHOẢN HỌC SINH ĐÃ ĐĂNG KÝ</div><input id="ham-search" type="text" oninput="TeacherHsAccountManager.renderList()" placeholder="Tìm theo tên đăng nhập, họ tên hoặc lớp..." class="ham-inp mb-2"><div id="ham-list" class="border rounded-xl bg-white max-h-64 overflow-y-auto"></div></div>
  </div><div class="px-5 py-3 bg-white border-t flex justify-between items-center"><span class="text-xs font-bold text-slate-500">Hiển thị cả tài khoản chờ duyệt và đã xác nhận. Giáo viên có thể xóa từng tài khoản tương ứng; thao tác sẽ cập nhật máy chủ (khi kết nối), bộ nhớ thiết bị và danh sách lớp.</span><button type="button" onclick="TeacherHsAccountManager.close()" class="ham-btn bg-slate-200">Đóng</button></div>
 </div></div>
-<script id="teacher-del-hs-script" src="js/23-teacher-del-hs-script.js" data-local-module="js/23-teacher-del-hs-script.js"></script>
+<script id="teacher-del-hs-script" src="23-teacher-del-hs-script.js" data-local-module="js/23-teacher-del-hs-script.js"></script>
 <!-- ==================== KẾT THÚC MODULE QUẢN LÝ TÀI KHOẢN HỌC SINH ==================== -->
-<script id="subject-tabs-bar-script" src="js/24-subject-tabs-bar-script.js" data-local-module="js/24-subject-tabs-bar-script.js"></script>
+<script id="subject-tabs-bar-script" src="24-subject-tabs-bar-script.js" data-local-module="js/24-subject-tabs-bar-script.js"></script>
 
-<link rel="stylesheet" href="css/20-guest-home.css" data-local-module="css/20-guest-home.css">
-<script id="publication-guest-home" src="js/25-publication-guest-home.js" data-local-module="js/25-publication-guest-home.js"></script>
+<link rel="stylesheet" href="20-guest-home.css" data-local-module="css/20-guest-home.css">
+<script id="publication-guest-home" src="25-publication-guest-home.js" data-local-module="js/25-publication-guest-home.js"></script>
 
-<link rel="stylesheet" href="css/21-student-dashboard.css" data-local-module="css/21-student-dashboard.css">
-<script src="js/26-student-dashboard.js" data-local-module="js/26-student-dashboard.js"></script>
-<link rel="stylesheet" href="css/22-dashboard-analytics.css" data-local-module="css/22-dashboard-analytics.css">
-<script src="js/27-dashboard-analytics.js" data-local-module="js/27-dashboard-analytics.js"></script>
-<link rel="stylesheet" href="css/23-reliability.css" data-local-module="css/23-reliability.css">
-<script src="js/28-reliability.js" data-local-module="js/28-reliability.js"></script>
+<link rel="stylesheet" href="21-student-dashboard.css" data-local-module="css/21-student-dashboard.css">
+<script src="26-student-dashboard.js" data-local-module="js/26-student-dashboard.js"></script>
+<link rel="stylesheet" href="22-dashboard-analytics.css" data-local-module="css/22-dashboard-analytics.css">
+<script src="27-dashboard-analytics.js" data-local-module="js/27-dashboard-analytics.js"></script>
+<link rel="stylesheet" href="23-reliability.css" data-local-module="css/23-reliability.css">
+<script src="28-reliability.js" data-local-module="js/28-reliability.js"></script>
 </body></html>

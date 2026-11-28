@@ -7,8 +7,8 @@
             font-weight: 400;
             font-display: swap;
             src: local('UTM HelvetIns'), local('UTM-HelvetIns'), local('UTMHelvetIns'), local('UTM Helvet Ins'), local('UTMHelvetIns-Regular'), local('UTM HelvetIns Regular'),
-                 url('../UTMHelvetIns.woff2') format('woff2'), url('../UTMHelvetIns.woff') format('woff'), url('../UTMHelvetIns.ttf') format('truetype'),
-                 url('../fonts/UTMHelvetIns.woff2') format('woff2'), url('../fonts/UTMHelvetIns.woff') format('woff'), url('../fonts/UTMHelvetIns.ttf') format('truetype');
+                 url('UTMHelvetIns.woff2') format('woff2'), url('UTMHelvetIns.woff') format('woff'), url('UTMHelvetIns.ttf') format('truetype'),
+                 url('fonts/UTMHelvetIns.woff2') format('woff2'), url('fonts/UTMHelvetIns.woff') format('woff'), url('fonts/UTMHelvetIns.ttf') format('truetype');
         }
         @font-face {
             font-family: 'UTM HelvetIns';
@@ -16,9 +16,9 @@
             font-weight: 700;
             font-display: swap;
             src: local('UTM HelvetIns Bold'), local('UTM-HelvetIns-Bold'), local('UTMHelvetIns-Bold'),
-                 url('../UTMHelvetIns-Bold.woff2') format('woff2'), url('../UTMHelvetIns-Bold.woff') format('woff'), url('../UTMHelvetIns-Bold.ttf') format('truetype'),
-                 url('../fonts/UTMHelvetIns-Bold.woff2') format('woff2'), url('../fonts/UTMHelvetIns-Bold.woff') format('woff'), url('../fonts/UTMHelvetIns-Bold.ttf') format('truetype'),
-                 local('UTM HelvetIns'), url('../UTMHelvetIns.ttf') format('truetype'), url('../fonts/UTMHelvetIns.ttf') format('truetype');
+                 url('UTMHelvetIns-Bold.woff2') format('woff2'), url('UTMHelvetIns-Bold.woff') format('woff'), url('UTMHelvetIns-Bold.ttf') format('truetype'),
+                 url('fonts/UTMHelvetIns-Bold.woff2') format('woff2'), url('fonts/UTMHelvetIns-Bold.woff') format('woff'), url('fonts/UTMHelvetIns-Bold.ttf') format('truetype'),
+                 local('UTM HelvetIns'), url('UTMHelvetIns.ttf') format('truetype'), url('fonts/UTMHelvetIns.ttf') format('truetype');
         }
 
         * {
