@@ -1,5 +1,4 @@
-
-/* 1. Ảnh bìa giữ đúng tỷ lệ ảnh mẫu mới (2048 x 512 = 4:1), không bị cắt xén */
+/* Keep the banner at its original 4:1 ratio and let the page grow naturally. */
 html, body {
     overflow-y: auto !important;
     height: auto !important;
@@ -33,7 +32,7 @@ body:not(.printing-a4) #app-wrapper {
     object-fit: contain !important;
     display: block;
 }
-/* Các cửa sổ bật lên (Thư viện, Lớp học, Đăng nhập...) luôn phủ trọn màn hình */
+/* Keep modal overlays independent from the document's responsive height. */
 body:not(.printing-a4) #app-wrapper > div[id$="-modal"] {
     position: fixed !important;
     inset: 0 !important;
@@ -42,31 +41,51 @@ body:not(.printing-a4) #right-pane {
     min-height: 760px !important;
 }
 
-/* 2. Thanh Tab ngang các môn Toán 6 -> Toán 12 & Đề THPT QG + Menu thả xuống */
+/* Stable subject navigation: fixed grade list, natural height, no clipped rows. */
 #subject-tabs-bar {
-    width: 100%;
-    flex: 0 0 auto;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    height: auto !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: stretch !important;
+    align-content: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
+    box-sizing: border-box !important;
+    padding: 4px 6px !important;
+    overflow: visible !important;
     background: #1e293b;
     border-radius: 10px;
-    display: flex;
-    align-items: stretch;
-    flex-wrap: wrap;
-    padding: 0 6px;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
     position: relative;
     z-index: 45;
+    isolation: isolate;
 }
 .subj-tab-item {
     position: relative;
     display: inline-flex;
-    align-items: center;
+    align-items: stretch;
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
 }
 .subj-tab-btn {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
+    justify-content: center;
     gap: 5px;
-    padding: 7px 13px;
-    line-height: 1.4;
+    box-sizing: border-box;
+    min-height: 36px;
+    max-width: 100%;
+    padding: 7px 12px;
+    line-height: 1.25;
     color: #ffffff;
     font-weight: 900;
     font-size: 14px;
@@ -74,32 +93,54 @@ body:not(.printing-a4) #right-pane {
     letter-spacing: 0.02em;
     background: transparent;
     border: 0;
+    border-radius: 7px;
     cursor: pointer;
     transition: background-color 0.15s ease;
     white-space: nowrap;
 }
+.subj-tab-icon,
+.subj-tab-caret {
+    flex: 0 0 auto;
+}
+.subj-tab-label {
+    min-width: 0;
+    white-space: nowrap;
+}
+.subj-tab-caret {
+    font-size: 11px;
+    opacity: 0.85;
+}
 .subj-tab-item:hover > .subj-tab-btn,
+.subj-tab-item.open > .subj-tab-btn,
 .subj-tab-item.active > .subj-tab-btn {
-    background: #e5484d; /* Màu đỏ nổi bật như hình mẫu */
+    background: #e5484d;
     color: #ffffff;
+}
+.subj-tab-btn:focus-visible,
+.subj-drop-link:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 2px;
 }
 .subj-tab-dropdown {
     display: none;
     position: absolute;
     top: 100%;
     left: 0;
-    min-width: 265px;
-    max-height: 70vh;
+    min-width: min(265px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: min(70vh, 520px);
+    overflow-x: hidden;
     overflow-y: auto;
+    box-sizing: border-box;
     background: #1e293b;
     border-top: 2px solid #e5484d;
     border-radius: 0 0 10px 10px;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     padding: 6px 0;
-    z-index: 55;
+    z-index: 9999;
 }
-.subj-tab-item:hover .subj-tab-dropdown,
-.subj-tab-item.open .subj-tab-dropdown {
+.subj-tab-item:hover > .subj-tab-dropdown,
+.subj-tab-item.open > .subj-tab-dropdown {
     display: block;
 }
 .subj-drop-link {
@@ -107,6 +148,7 @@ body:not(.printing-a4) #right-pane {
     align-items: center;
     gap: 10px;
     width: 100%;
+    box-sizing: border-box;
     padding: 10px 16px;
     color: #f8fafc;
     font-size: 14px;
@@ -123,15 +165,46 @@ body:not(.printing-a4) #right-pane {
     color: #fde047;
     padding-left: 20px;
 }
-.subj-tab-thpt .subj-tab-btn { background: #4338ca; }
-.subj-tab-thpt .subj-tab-dropdown { left: auto; right: 0; width: min(340px, 90vw); }
+.subj-tab-thpt > .subj-tab-btn {
+    background: #4338ca;
+}
+.subj-tab-thpt > .subj-tab-dropdown {
+    left: auto;
+    right: 0;
+    width: min(340px, calc(100vw - 24px));
+}
 .subj-drop-ico {
     width: 18px;
     text-align: center;
     flex: 0 0 auto;
 }
+.subj-drop-empty {
+    padding: 12px 16px;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 700;
+}
 
 @media (max-width: 700px) {
-    #subject-tabs-bar { padding: 0 3px; }
-    .subj-tab-btn { padding: 6px 8px; font-size: 12px; }
+    #subject-tabs-bar {
+        gap: 2px !important;
+        padding: 3px !important;
+        border-radius: 9px;
+    }
+    .subj-tab-btn {
+        min-height: 34px;
+        padding: 6px 8px;
+        font-size: 12px;
+        letter-spacing: 0;
+    }
+    .subj-drop-link {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+}
+@media (max-width: 380px) {
+    .subj-tab-btn {
+        padding: 6px 6px;
+        font-size: 11.5px;
+    }
 }
