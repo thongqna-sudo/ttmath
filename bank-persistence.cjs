@@ -1,0 +1,6 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const bank=fs.readFileSync('19-code129-bank.js','utf8');
+const start=bank.indexOf('    function persist(s) {'),end=bank.indexOf('    function readQ()',start);
+(async()=>{let fail=false, stored='';const c={qMem:{lesson:{q:[{text:'Q'}],t:1}},qMemFor:'test',localStorage:{setItem(k,v){if(fail)throw Error('quota');stored=v;}},status(){},setTimeout(){},unstatus(){}};vm.createContext(c);vm.runInContext(bank.slice(start,end),c);let s={chain:Promise.resolve(),loadP:Promise.resolve(),dbP:Promise.resolve(null),name:'test'};assert.equal(await c.persist(s),true);assert.equal(JSON.parse(stored).lesson.q[0].text,'Q');fail=true;assert.equal(await c.persist(s),false);fail=false;assert.equal(await c.persist(s),true);console.log('PASS bank localStorage fallback reports real success/failure and retries');
+const push=bank.slice(bank.indexOf('        function push(force)'),bank.indexOf('        function touch(force)'));assert(push.includes('store.loadP.then'));assert(push.includes("return a.req('PUT', 's', 'bank/rev?print=silent', rev);"));assert(!push.includes("rev).catch"));console.log('PASS bank sync waits for IndexedDB and does not swallow revision failure');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -5340,19 +5340,23 @@
                     }
                 };
                 req.onsuccess = (e) => resolve(e.target.result);
-                req.onerror = () => resolve(null);
+                req.onerror = req.onblocked = () => resolve(null);
             });
         }
 
         async function saveToIndexedDB(topics, deletedIds = deletedTopicIds) {
             try {
                 const db = await openIndexedDB();
-                if (!db) return;
-                const tx = db.transaction(DB_STORE, 'readwrite');
-                const store = tx.objectStore(DB_STORE);
-                store.put({ key: 'saved_topics', data: topics });
-                store.put({ key: 'deleted_topic_ids', data: deletedIds });
-            } catch (e) {}
+                if (!db) return false;
+                return await new Promise(resolve => {
+                    const tx = db.transaction(DB_STORE, 'readwrite');
+                    tx.oncomplete = () => { db.close(); resolve(true); };
+                    tx.onerror = tx.onabort = () => { db.close(); resolve(false); };
+                    const store = tx.objectStore(DB_STORE);
+                    store.put({ key: 'saved_topics', data: topics });
+                    store.put({ key: 'deleted_topic_ids', data: deletedIds });
+                });
+            } catch (e) { return false; }
         }
 
         async function loadFromIndexedDB() {
@@ -5560,12 +5564,15 @@
         }
 
         function saveToStorage() {
+            let localOk = false;
             try {
                 localStorage.setItem('matrix_quiz_topics_v2', JSON.stringify(savedTopics));
                 localStorage.setItem('matrix_deleted_topic_ids_v2', JSON.stringify(deletedTopicIds));
+                localOk = true;
             } catch (e) {}
-            saveToIndexedDB(savedTopics, deletedTopicIds);
+            const backup = saveToIndexedDB(savedTopics, deletedTopicIds);
             updateLibraryCountersUI();
+            return localOk ? Promise.resolve(true) : backup;
         }
 
         function exportLibraryBackupJson() {
@@ -6740,12 +6747,12 @@
                 d.solution = String(q.solution || '');
                 d.tfSol = [0, 1, 2, 3].map(i => String((q.tfSol && q.tfSol[i]) || ''));
                 if (t === 'tf') {
-                    d.options = [0, 1, 2, 3].map(i => ({ text: (q.options[i] && q.options[i].text) || '' }));
+                    d.options = [0, 1, 2, 3].map(i => ({ text: q.options?.[i]?.text || '' }));
                     d.tf = [0, 1, 2, 3].map(i => Boolean(q.tfAnswers && q.tfAnswers[i]));
                 } else if (t === 'sa') {
-                    d.answer = String(q.shortAnswer || '');
+                    d.answer = String(q.shortAnswer ?? '');
                 } else {
-                    d.options = q.options.map(o => ({ text: o.text }));
+                    d.options = (q.options || []).map(o => ({ text: o?.text || '' }));
                     d.correctIndex = q.correctIndex || 0;
                 }
                 if (q.gid) d.gid = String(q.gid);
@@ -6758,7 +6765,7 @@
             const emptyOpt = draft.filter(q => qType(q) !== 'sa' && (q.options || []).some(o => !o.text || !o.text.trim() || o.text.trim() === '...')).length;
 
             if (mode === 'append') {
-                const nonEmptyExisting = editorDraftQuestions.filter(q => (q.text || '').trim() !== '' || (q.answer || '').trim() !== '' || (q.options || []).some(o => (o.text || '').trim() !== ''));
+                const nonEmptyExisting = editorDraftQuestions.filter(draftHasContent);
                 editorDraftQuestions = [...nonEmptyExisting, ...importedFormatted];
             } else {
                 editorDraftQuestions = importedFormatted;
@@ -11207,9 +11214,44 @@
             return out;
         }
 
-        function saveTopic(forceNew = false) {
-            if (window.__bankCtx) { saveBankEditor(); return; }   // [CODE138] đang soạn NGÂN HÀNG ĐỀ
+        // Ignore untouched template rows; never silently turn partial questions into placeholders.
+        function draftHasContent(d) {
+            const has = v => String(v == null ? '' : v).trim() !== '';
+            return has(d.text) || has(d.answer) || has(d.ginfo) || has(d.solution) ||
+                (d.options || []).some(o => has(o && o.text)) || (d.tfSol || []).some(has);
+        }
+        function questionProblems(list, subject, drafts) {
+            const filled = v => { const x = String(v == null ? '' : v).trim(); return x && x !== '...'; };
+            const issues = [];
+            list.forEach((q, i) => {
+                const t = qType(q), prefix = `Câu ${i + 1}: `;
+                if (!filled(q.text) && !filled(q.ginfo) && !q.gid && !q.gm && subject !== 'Tiếng Anh') issues.push(prefix + 'thiếu nội dung câu hỏi.');
+                if (t !== 'sa' && [0,1,2,3].some(j => !filled(q.options?.[j]?.text))) issues.push(prefix + 'thiếu phương án hoặc ý a–d.');
+                if (t === 'sa' && !filled(drafts ? q.answer : q.shortAnswer)) issues.push(prefix + 'thiếu đáp án trả lời ngắn.');
+                if (t === 'mc' && (drafts ? ![0,1,2,3].includes(q.correctIndex) : !['A','B','C','D'].includes(q.correct))) issues.push(prefix + 'chưa chọn đáp án đúng.');
+                if (!drafts && t === 'tf' && (!Array.isArray(q.tfAnswers) || q.tfAnswers.length !== 4 || q.tfAnswers.some(x => typeof x !== 'boolean'))) issues.push(prefix + 'thiếu đáp án đúng/sai.');
+            });
+            return issues;
+        }
+        function checkedEditorDrafts(subject) {
             syncEditorDOMToDraft();
+            const rows = editorDraftQuestions.map(ensureDraftShape).filter(draftHasContent);
+            const issues = questionProblems(rows, subject, true);
+            if (!rows.length || issues.length) {
+                showModal('Kiểm tra câu hỏi', !rows.length ? 'Hãy nhập hoặc tải ít nhất một câu hỏi trước khi lưu.' : issues.slice(0,8).join('\n') + (issues.length > 8 ? `\nCòn ${issues.length - 8} lỗi khác.` : ''), 'info');
+                return null;
+            }
+            return normalizeDraftGroups(sortDraftsByType(rows));
+        }
+        let editorSaveBusy = false;
+        async function saveTopic(forceNew = false) {
+            if (isStudentMode || publicationSession() !== 'GV' || editorSaveBusy) return;
+            editorSaveBusy = true;
+            try { if (window.__bankCtx) await saveBankEditor(); else await saveTopicChecked(forceNew); }
+            catch (e) { console.error(e); showModal('Không lưu được câu hỏi', 'Hãy kiểm tra nội dung và bộ nhớ trình duyệt rồi thử lại. Nội dung đang soạn chưa bị xóa.', 'info'); }
+            finally { editorSaveBusy = false; }
+        }
+        async function saveTopicChecked(forceNew = false) {
 
             const subtitle = document.getElementById('edit-subtitle').value.trim() || `CHỦ ĐỀ MỚI ${savedTopics.length + 1}`;
             const saveTargetFolder = editorTargetFolderId ? getFolderById(editorTargetFolderId) : null;
@@ -11217,7 +11259,10 @@
             const grade = document.getElementById('edit-grade').value || 'Lớp 12';
             const secretMessage = document.getElementById('edit-message').value.trim() || 'BIẾT ƠN THẦY CÔ';
             const timeLimit = parseInt(document.getElementById('edit-time-limit')?.value || '50', 10) || 50;
-            const title = `${editorDraftQuestions.length} CÂU HỎI TRẮC NGHIỆM`;
+            const orderedDrafts = checkedEditorDrafts(subject);
+            if (!orderedDrafts) return;
+            const title = `${orderedDrafts.length} CÂU HỎI TRẮC NGHIỆM`;
+            if (orderedDrafts.length !== editorDraftQuestions.length) syncPaletteAndPatternToCount(orderedDrafts.length);
 
             activeSlotPattern = normalizePatternGrid(activeSlotPattern);
             syncGlobalsFromActiveMatrix();
@@ -11227,7 +11272,6 @@
             const AVAILABLE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('').filter(l => !usedTargetSet.has(l));
             if (AVAILABLE_LETTERS.length < 4) AVAILABLE_LETTERS.push('X', 'Z', 'Q', 'W');
 
-            const orderedDrafts = normalizeDraftGroups(sortDraftsByType(editorDraftQuestions.map(d => ensureDraftShape(d))));
             for (let i = 0; i < orderedDrafts.length; i++) {
                 const draft = orderedDrafts[i];
                 const t = qType(draft);
@@ -11292,8 +11336,9 @@
             if (!forceNew && editingTopicId && editingTopicId !== 'default') {
                 const existingIndex = savedTopics.findIndex(t => t.id === editingTopicId);
                 if (existingIndex !== -1) {
+                    const previousTopic = savedTopics[existingIndex];
                     savedTopics[existingIndex] = {
-                        ...savedTopics[existingIndex],
+                        ...previousTopic,
                         title: title,
                         subtitle: subtitle,
                         subject: subject,
@@ -11312,7 +11357,11 @@
                         updatedAt: nowTimestamp
                     };
                     markTopicLocallyModified(editingTopicId);
-                    saveToStorage();
+                    if (!await saveToStorage()) {
+                        savedTopics[existingIndex] = previousTopic;
+                        showModal('Không lưu được', 'Bộ nhớ trình duyệt không ghi được. Câu hỏi vẫn còn trong trình soạn; hãy sao lưu rồi thử lại.', 'info');
+                        return;
+                    }
                     renderLibraryList();
                     closeEditor();
                     applyTopic(savedTopics[existingIndex]);
@@ -11346,7 +11395,11 @@
             };
 
             savedTopics.push(newTopic);
-            saveToStorage();
+            if (!await saveToStorage()) {
+                savedTopics = savedTopics.filter(t => t.id !== newTopicId);
+                showModal('Không lưu được', 'Bộ nhớ trình duyệt không ghi được. Câu hỏi vẫn còn trong trình soạn; hãy sao lưu rồi thử lại.', 'info');
+                return;
+            }
             renderLibraryList();
             closeEditor();
             applyTopic(newTopic);
@@ -11387,8 +11440,10 @@
                 updateEditorSaveButtonsUI();
             }
         }
-        function openBankEditor(info) {
-            if (isStudentMode) return;
+        async function openBankEditor(info) {
+            if (isStudentMode || publicationSession() !== 'GV') return;
+            if (window.CODE129Bank?.ready) await CODE129Bank.ready();
+            if (isStudentMode || publicationSession() !== 'GV') return;
             try { window.CODE126Bank && CODE126Bank.close(); } catch (e) {}
             window.__bankOpening = true;
             try { openEditor(null); } finally { window.__bankOpening = false; }
@@ -11409,10 +11464,9 @@
             renderEditorForm();
         }
         function buildBankQuestions() {
-            syncEditorDOMToDraft();
             const subject = (document.getElementById('edit-subject') || {}).value || '';
-            const isBlank = d => !String(d.text || '').trim() && !String(d.answer || '').trim() && !String(d.ginfo || '').trim() && !(d.options || []).some(o => String((o && o.text) || '').trim());
-            const drafts = normalizeDraftGroups(sortDraftsByType(editorDraftQuestions.map(d => ensureDraftShape(d)).filter(d => !isBlank(d))));
+            const drafts = checkedEditorDrafts(subject);
+            if (!drafts) return null;
             return drafts.map((draft, i) => {
                 const t = qType(draft);
                 const qText = (draft.text || '').trim();
@@ -11447,14 +11501,17 @@
                 };
             });
         }
-        function saveBankEditor() {
+        async function saveBankEditor() {
             const ctx = window.__bankCtx;
             if (!ctx) return;
             const qs = buildBankQuestions();
-            if (!qs.length) { showModal('Chưa có câu hỏi', 'Hãy nhập hoặc tải từ file Word ít nhất 1 câu hỏi trước khi lưu vào ngân hàng đề.', 'info'); return; }
+            if (!qs || !qs.length) return;
             let ok = false;
-            try { ok = CODE129Bank.saveQuestions(ctx.key, qs); } catch (e) { console.error(e); }
-            if (!ok) { showModal('Không lưu được', 'Bộ nhớ trình duyệt đã đầy (thường do nhiều hình ảnh/bảng trong câu hỏi). Hãy xóa bớt ngân hàng đề cũ hoặc giảm số hình ảnh rồi lưu lại.', 'info'); return; }
+            try {
+                ok = CODE129Bank.saveQuestions(ctx.key, qs);
+                if (ok && CODE129Bank.whenSaved) ok = await CODE129Bank.whenSaved();
+            } catch (e) { console.error(e); }
+            if (!ok) { showModal('Không lưu được', 'Chưa xác nhận ghi thành công vào bộ nhớ trình duyệt. Nội dung đang soạn vẫn còn; hãy sao lưu dữ liệu, kiểm tra dung lượng rồi thử lại.', 'info'); return; }
             const c = { NB: 0, TH: 0, VD: 0, VDC: 0 };
             qs.forEach(q => { if (c[q.level] != null) c[q.level]++; });
             const lvTxt = (c.NB + c.TH + c.VD + c.VDC) ? ` (NB: ${c.NB} • TH: ${c.TH} • VD: ${c.VD}${c.VDC ? ' • VDC: ' + c.VDC : ''})` : '';
@@ -11889,18 +11946,38 @@
                 return !!(window.HSAuth && HSAuth.isApproved(a.username) && classes.length);
             } catch(e) { return false; }
         }
-        function togglePublishTopic(id, visibility) {
-            if (isStudentMode) return;
+        const publicationBusy = new Set();
+        async function togglePublishTopic(id, visibility) {
+            if (isStudentMode || publicationBusy.has(id)) return;
             const idx = savedTopics.findIndex(t => t.id === id);
             if (idx === -1) return;
 
             if (publicationSession() !== 'GV') return;
             if (!savedTopics[idx].isPublished && !visibility) return;
             const newStatus = visibility === 'public' || visibility === 'private';
+            if (newStatus) {
+                const topic = savedTopics[idx], qs = topic.questions || [];
+                const issues = questionProblems(qs, topic.subject, false);
+                if (!qs.length || issues.length) {
+                    showModal('Chưa thể xuất bản', !qs.length ? 'Đề chưa có câu hỏi.' : issues.slice(0,8).join('\n') + '\nHãy mở Chỉnh sửa đề và hoàn thiện trước khi xuất bản.', 'info');
+                    return;
+                }
+            }
+            const before = { ...savedTopics[idx] };
+            publicationBusy.add(id);
             if (newStatus) savedTopics[idx].publishVisibility = visibility;
             savedTopics[idx].isPublished = newStatus;
             savedTopics[idx].updatedAt = Date.now();
 
+            markTopicLocallyModified(id);
+            let ok = false;
+            try { ok = await saveToStorage(); } catch (e) { console.error(e); }
+            finally { publicationBusy.delete(id); }
+            if (!ok) {
+                savedTopics[idx] = before;
+                showModal('Không lưu được trạng thái xuất bản', 'Hãy kiểm tra bộ nhớ trình duyệt và thử lại.', 'info');
+                return;
+            }
             if (Array.isArray(window.__PRELOADED_LIBRARY__)) {
                 const pIdx = window.__PRELOADED_LIBRARY__.findIndex(t => t.id === id);
                 if (pIdx !== -1) {
@@ -11910,16 +11987,13 @@
                 }
             }
 
-            markTopicLocallyModified(id);
-            saveToStorage();
             renderLibraryList();
-
-            try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}   // [CODE78] đưa đề lên máy chủ ngay
+            try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
             if (newStatus) {
                 openPublishLinkModal(id, true);   // [CODE78] hiện LINK LÀM BÀI để sao chép / chia sẻ
                 return;
             }
-            showModal('Đã hủy xuất bản', `Chủ đề "${savedTopics[idx].subtitle}" đã được ẩn khỏi mục Thư viện của Học sinh.`, 'info');
+            showModal('Đã lưu yêu cầu hủy xuất bản', `Chủ đề "${savedTopics[idx].subtitle}" đã được ẩn trên thiết bị này. Thay đổi trên thiết bị học sinh có hiệu lực sau khi đồng bộ máy chủ thành công.`, 'info');
         }
 
         // ===================== [CODE78] LINK LÀM BÀI SAU KHI XUẤT BẢN =====================
@@ -11958,17 +12032,46 @@
         }
         function _publinkVerify(topicId, n) {
             clearTimeout(_publinkTimer);
-            const api = window.CloudSync && CloudSync.api;
-            const m = _plEl('publink-modal');
-            if (!api || !m || m.classList.contains('hidden') || _publinkTopicId !== topicId) return;
-            let ready = false;
-            try { ready = !!api.effStu(); } catch (e) {}
-            if (!ready) { _plSet('publink-server', '', 'text-slate-500'); return; }
-            const retry = () => { if (n < 8) { _publinkTimer = setTimeout(() => _publinkVerify(topicId, n + 1), 2500); } else { _plSet('publink-server', '⚠️ Chưa thấy đề trên máy chủ. Hãy bấm ☁️ ĐỒNG BỘ ở THƯ VIỆN rồi mở lại 🔗 Link làm bài.', 'text-red-600'); } };
-            api.req('GET', 's', 'pub/' + api.enc(topicId) + '/k').then(v => {
-                if (v) _plSet('publink-server', '✅ Đề đã sẵn sàng trên máy chủ — học sinh mở link là làm được ngay.', 'text-emerald-700');
-                else { _plSet('publink-server', '⏳ Đang đưa đề lên máy chủ...', 'text-amber-700'); retry(); }
-            }).catch(() => { _plSet('publink-server', '⏳ Đang đưa đề lên máy chủ...', 'text-amber-700'); retry(); });
+            const api = window.CloudSync && CloudSync.api, m = _plEl('publink-modal');
+            const topic = savedTopics.find(t => t.id === topicId);
+            const snapshot = topic && JSON.stringify(topic);
+            const active = () => m && !m.classList.contains('hidden') && _publinkTopicId === topicId && JSON.stringify(savedTopics.find(t => t.id === topicId)) === snapshot;
+            if (!topic || !active()) return;
+            if (!api || !api.effStu()) {
+                _plSet('publink-server', '⚠️ Đã lưu trên thiết bị, chưa xuất bản lên máy chủ. Hãy bật ☁️ ĐỒNG BỘ và thử lại.', 'text-red-600');
+                return;
+            }
+            const retry = (message) => {
+                if (!active()) return;
+                if (n < 8) {
+                    _plSet('publink-server', '⏳ Đang đồng bộ phiên bản mới...', 'text-amber-700');
+                    _publinkTimer = setTimeout(() => _publinkVerify(topicId, n + 1), 2500);
+                } else {
+                    _plSet('publink-server', '⚠️ Chưa xác nhận được phiên bản mới trên máy chủ. ' + (message || 'Hãy bấm ☁️ ĐỒNG BỘ rồi kiểm tra lại.'), 'text-red-600');
+                }
+            };
+            const expected = snapshot;
+            _plSet('publink-server', '⏳ Đang kiểm tra phiên bản trên máy chủ...', 'text-amber-700');
+            api.req('GET', 's', 'pub/' + api.enc(topicId) + '?cb=' + Date.now()).then(async env => {
+                if (!active()) return;
+                let remote;
+                try { remote = JSON.parse(env?.d || 'null'); } catch (e) {}
+                if (!remote || env.k !== topicId || env.d !== expected || remote.isPublished !== true) { retry(); return; }
+                // Check ancestors as well so public posts are discoverable on a fresh device.
+                let fid = topic.folderId, checked = new Set();
+                while (fid && !checked.has(fid)) {
+                    checked.add(fid);
+                    const folder = getFolderById(fid);
+                    if (!folder) { retry('Không tìm thấy thư mục chứa đề.'); return; }
+                    const fe = await api.req('GET', 's', 'pubfolders/' + api.enc(fid) + '?cb=' + Date.now());
+                    if (!active()) return;
+                    if (!fe || fe.k !== fid || fe.d !== JSON.stringify(folder)) { retry(); return; }
+                    fid = folder.parentId;
+                }
+                if (!active()) return;
+                _plSet('publink-server', '✅ Đã xác nhận nội dung và thư mục mới nhất trên máy chủ.', 'text-emerald-700');
+                const ti = _plEl('publink-title'); if (ti) ti.textContent = '🚀 Đã xuất bản! Link làm bài';
+            }).catch(e => retry(e && e.message));
         }
         function openPublishLinkModal(topicId, justPublished) {
             if (isStudentMode) return;
@@ -11977,7 +12080,7 @@
             if (!topic || !m) return;
             _publinkTopicId = topicId;
             _plSet('publink-title', '', '');
-            const ti = _plEl('publink-title'); if (ti) { ti.className = 'text-lg font-black uppercase tracking-wide'; ti.textContent = justPublished ? '🚀 Đã xuất bản! Link làm bài' : '🔗 Link làm bài cho học sinh'; }
+            const ti = _plEl('publink-title'); if (ti) { ti.className = 'text-lg font-black uppercase tracking-wide'; ti.textContent = justPublished ? '☁️ Đã lưu yêu cầu xuất bản'  : '🔗 Link làm bài cho học sinh'; }
             const tp = _plEl('publink-topic'); if (tp) tp.textContent = `${topic.subtitle || ''} (${(topic.questions || []).length} câu)`;
             const baseIn = _plEl('publink-base'); if (baseIn) baseIn.value = getEffectiveBaseUrl();
             const qr = _plEl('publink-qr-wrap'); if (qr) qr.classList.add('hidden');

@@ -1330,7 +1330,10 @@
                     flushBeacon();
                     clearTimeout(S.timer); setTimeout(function () { sync(); }, 0);
                 }
-            } else if (!S.applying) schedule(false);
+            } else if (!S.applying) {
+                if (name === 'saveToStorage' && r && typeof r.then === 'function') r.then(ok => { if (ok) schedule(false); }).catch(() => {});
+                else schedule(false);
+            }
             return r;
         };
     }
@@ -1365,7 +1368,8 @@
                 S.stu = { u: c.u, p: c.p, ts: Date.now(), src: 'json' }; lsSet(LS_STU, S.stu);
                 S.meta = { cfgId: hash(c.u + '|' + c.p), buildId: String(window.__PRELOADED_BUILD_ID__ || ''), rev: {} }; saveMeta();
                 S.stuInfo = {};
-                schedule(true, true);
+                if (teacherReady()) startPolling();
+                schedule(true);
                 try { if (typeof window.renderLibraryList === 'function') window.renderLibraryList(); } catch (e) { }
             }).catch(function () { S.remoteCfgBusy = false; });
         } catch (e) { S.remoteCfgBusy = false; }

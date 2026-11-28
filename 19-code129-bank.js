@@ -111,13 +111,13 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (changed) { try { if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true); } catch (e) {} }
     }
     function persist(s) {
-        s.chain = s.chain.then(function () { return s.loadP; }).then(function () { return s.dbP; }).then(function (db) {
+        s.chain = s.chain.catch(function () {}).then(function () { return s.loadP; }).then(function () { return s.dbP; }).then(function (db) {
             var snap = qMem && qMemFor === s.name ? qMem : null;
             if (!snap) return;
             if (!db) {   /* trình duyệt không có IndexedDB: thử localStorage, nếu đầy thì chỉ giữ tạm trong phiên */
-                try { localStorage.setItem(s.name, JSON.stringify(snap)); }
+                try { localStorage.setItem(s.name, JSON.stringify(snap)); return true; }
                 catch (e) { if (!s.warned) { s.warned = true; try { status('⚠ Trình duyệt không cho lưu lâu dài: ngân hàng đề chỉ giữ tạm đến khi đóng trang. Hãy bấm ĐỒNG BỘ LÊN để lưu lên máy chủ.'); setTimeout(unstatus, 7000); } catch (e2) {} } }
-                return;
+                return false;
             }
             return new Promise(function (res) {
                 try {
@@ -781,6 +781,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         function push(force) {
             if (isStu()) return Promise.resolve();
             if (!connected()) { noConn(); return Promise.resolve(); }
+            readQ(); var store = qdb();
+            if (!store.merged) return store.loadP.then(function () { applyRec(store); return push(force); });
             if (SY.busy) { SY.again = force ? 2 : (SY.again || 1); return Promise.resolve(); }
             SY.busy = true; setMsg('☁ Đang đồng bộ lên máy chủ…', true);
             var a = api(), Q = readQ(), M = metaGet(), keys = Object.keys(Q), newK = {}, del = {}, chain = Promise.resolve();
@@ -800,7 +802,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             }).then(function () {
                 var ik = {}; keys.forEach(function (k) { ik[a.enc(k)] = { k: k, t: newK[k] }; });
                 return a.req('PUT', 's', 'bank/idx?print=silent', { rev: rev, ts: Date.now(), state: JSON.stringify(st), keys: ik })
-                    .then(function () { return a.req('PUT', 's', 'bank/rev?print=silent', rev).catch(function () { }); });   /* [CODE157] nút "rev" nhỏ xíu để máy học sinh kiểm tra có bản mới không */
+                    .then(function () { return a.req('PUT', 's', 'bank/rev?print=silent', rev); });   /* [CODE157] nút "rev" nhỏ xíu để máy học sinh kiểm tra có bản mới không */
             });
             return chain.then(function () {
                 metaSet({ rev: rev, k: newK }); SY.busy = false;
@@ -849,7 +851,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 var chain = runPool(need, function (r) {   /* [CODE157] chỉ tải các bài mới/đổi, song song 3 luồng */
                     return a.req('GET', 's', 'bank/lq/' + a.enc(r.k) + '?cb=' + Date.now()).then(function (o) {
                         return unpack(o).then(function (arr) {   /* [CODE160] giải nén nếu cần */
-                            if (!arr) return;
+                            if (!Array.isArray(arr) || !o || o.t !== r.t) throw new Error('Ngan hang de dang cap nhat; vui long tai lai.');
                             newQ[r.k] = { q: arr, t: o.t || r.t }; newM[r.k] = o.t || r.t;
                         });
                     });
@@ -920,6 +922,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         LEVELS: ['NB', 'TH', 'VD', 'VDC'], getByLevel: function (key, lv) { return getQuestions(key).filter(function (x) { return lvOf(x) === (lv || ''); }); },
         levelCounts: function (key) { return lvCount(getQuestions(key)); }, onLessonAction: null, setCount: function (key, n) { st.q[key] = n; save(); render(true); }, open: function () { window.CODE126Bank.open(); },
         getQuestions: getQuestions, saveQuestions: saveQuestions, removeQuestions: removeQuestions,
+        ready: function () { readQ(); var s = qdb(); return s.loadP.then(function () { applyRec(s); }); },
+        whenSaved: function () { return qdb().chain.then(function (ok) { return ok === true; }, function () { return false; }); },
         restore: function () { keepPath = true; window.CODE126Bank.open(); },
         toast: function (t) { status(t); setTimeout(unstatus, 4000); } };
     window.CODE129Bank = API;
